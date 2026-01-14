@@ -1,6 +1,27 @@
-import App from "./home/App";
-import "./styles/index.css";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Login } from "./components/login";
 
 export default function Page() {
-  return <App />;
+  const router = useRouter();
+
+  const handleLogin = (user: {
+    role: "student" | "instructor" | "admin";
+    uniqueId: string;
+  }) => {
+    switch (user.role) {
+      case "student":
+        router.push(`/students/${user.uniqueId}`);
+        break;
+      case "instructor":
+        router.push(`/instructors/${user.uniqueId}`);
+        break;
+      case "admin":
+        router.push(`/admin`);
+        break;
+    }
+  };
+
+  return <Login onLogin={handleLogin} />;
 }

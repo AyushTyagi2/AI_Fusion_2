@@ -2,30 +2,59 @@
 import { useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import { useRouter } from "next/navigation";
 import { Label } from "./ui/label";
 import { GraduationCap, HelpCircle } from "lucide-react";
 import exampleImage from "figma:asset/7368855791862caa15937624335082736d21b144.png";
-
 interface LoginProps {
-  onLogin: () => void;
+  onLogin: (user: {
+    role: "student" | "instructor" | "admin";
+    uniqueId: string;
+  }) => void;
 }
 
 export function Login({ onLogin }: LoginProps) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Simple mock authentication
-    if (loginId && password) {
-      onLogin();
-    }
-  };
+const handleSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
 
-  const handleCancel = () => {
-    setLoginId("");
-    setPassword("");
-  };
+  if (!loginId || !password) return;
+
+  const email = loginId.toLowerCase();
+  sessionStorage.setItem("studentId", loginId);
+
+  let role: "student" | "instructor" | "admin";
+  let uniqueId: string;
+
+  if (email === "admin@iitrpr.ac.in") {
+    role = "admin";
+    uniqueId = "admin";
+  } 
+  else if (/^[0-9]{4}[a-z]{2,4}[0-9]+@iitrpr\.ac\.in$/i.test(email)) {
+    role = "student";
+    uniqueId = email.split("@")[0]; // 2023csb1108
+  } 
+  else if (email.endsWith("@iitrpr.ac.in")) {
+    role = "instructor";
+    uniqueId = email.split("@")[0]; // instructor name
+  } 
+  else {
+    alert("Invalid institute email");
+    return;
+  }
+
+  // Store session flag
+  sessionStorage.setItem(
+    "auth",
+    JSON.stringify({ role, uniqueId })
+  );
+
+  onLogin({ role, uniqueId });
+};
+
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex flex-col">
@@ -83,16 +112,10 @@ export function Login({ onLogin }: LoginProps) {
                 </div>
 
                 <div className="flex gap-3 pt-2">
-                  <Button type="submit" className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
+                  <Button type="submit" onClick={handleSubmit} className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
                     Submit
                   </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleCancel}
-                  >
-                    Cancel
-                  </Button>
+                  
                 </div>
 
                 <div className="flex gap-4 text-sm pt-2">

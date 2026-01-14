@@ -1,21 +1,16 @@
 "use client";
 import { useState } from "react";
-import { Login } from "../components/login";
-import { DashboardLayout } from "../components/dashboard-layout";
-import { Overview } from "../components/overview";
-import { Programs } from "../components/programs";
-import { Courses } from "../components/courses";
-import { Students } from "../components/students";
-import { Instructors } from "../components/instructors";
-import { Enrollments } from "../components/enrollments";
-import { Attendance } from "../components/attendance";
-import { Analytics } from "../components/analytics";
+import { DashboardLayout } from "./dashboard-layout";
+import { Overview } from "../../components/overview";
+import { Courses } from "../../components/courses";
+import { Instructors } from "../../components/instructors";
+import { Enrollments } from "../../components/enrollments";
+import { Attendance } from "../../components/attendance";
+import { Analytics } from "../../components/analytics";
 
 type Page =
   | "overview"
-  | "programs"
-  | "courses"
-  | "students"
+  | "courses" 
   | "instructors"
   | "enrollments"
   | "attendance"
@@ -42,12 +37,8 @@ export default function App() {
     switch (currentPage) {
       case "overview":
         return <Overview />;
-      case "programs":
-        return <Programs />;
       case "courses":
         return <Courses />;
-      case "students":
-        return <Students />;
       case "instructors":
         return <Instructors />;
       case "enrollments":
@@ -61,9 +52,7 @@ export default function App() {
     }
   };
 
-  if (!isAuthenticated) {
-    return <Login onLogin={handleLogin} />;
-  }
+
 
   return (
     <DashboardLayout

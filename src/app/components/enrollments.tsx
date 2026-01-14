@@ -1,6 +1,6 @@
 
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -43,72 +43,18 @@ interface Enrollment {
   grade?: string;
 }
 
-const mockEnrollments: Enrollment[] = [
-  {
-    id: "1",
-    studentId: "2022-CS-001",
-    studentName: "Alice Johnson",
-    courseCode: "CS201",
-    courseName: "Data Structures and Algorithms",
-    semester: "Spring",
-    year: 2026,
-    enrollmentDate: "2026-01-05",
-    status: "Active",
-  },
-  {
-    id: "2",
-    studentId: "2023-CS-045",
-    studentName: "Bob Smith",
-    courseCode: "CS101",
-    courseName: "Introduction to Programming",
-    semester: "Spring",
-    year: 2026,
-    enrollmentDate: "2026-01-05",
-    status: "Active",
-  },
-  {
-    id: "3",
-    studentId: "2021-MSDS-012",
-    studentName: "Carol Williams",
-    courseCode: "CS301",
-    courseName: "Machine Learning",
-    semester: "Spring",
-    year: 2026,
-    enrollmentDate: "2026-01-05",
-    status: "Active",
-  },
-  {
-    id: "4",
-    studentId: "2022-CS-001",
-    studentName: "Alice Johnson",
-    courseCode: "CS302",
-    courseName: "Database Systems",
-    semester: "Fall",
-    year: 2025,
-    enrollmentDate: "2025-08-20",
-    status: "Completed",
-    grade: "A",
-  },
-  {
-    id: "5",
-    studentId: "2024-CS-089",
-    studentName: "David Brown",
-    courseCode: "CS101",
-    courseName: "Introduction to Programming",
-    semester: "Spring",
-    year: 2026,
-    enrollmentDate: "2026-01-05",
-    status: "Active",
-  },
-];
 
 export function Enrollments() {
-  const [enrollments, setEnrollments] = useState<Enrollment[]>(mockEnrollments);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSemester, setFilterSemester] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<Enrollment>>({});
+  const getStudentId = () => {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem("studentId");
+};
 
   const filteredEnrollments = enrollments.filter((enrollment) => {
     const matchesSearch =
@@ -133,6 +79,27 @@ export function Enrollments() {
       setEnrollments(enrollments.filter((e) => e.id !== id));
     }
   };
+
+
+  useEffect(() => {
+  async function fetchEnrollments() {
+    const studentId = getStudentId();
+    if (!studentId) return;
+
+    try {
+      const res = await fetch(`/api/enrollments?studentId=${studentId}`);
+      const data = await res.json();
+      console.log("API DATA:", data);
+      setEnrollments(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("Failed to load enrollments", err);
+      setEnrollments([]);
+    }
+  }
+
+  fetchEnrollments();
+}, []);
+
 
   const handleSave = () => {
     const newEnrollment: Enrollment = {

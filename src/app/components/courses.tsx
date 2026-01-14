@@ -1,6 +1,5 @@
-
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -32,83 +31,27 @@ import { Plus, Search, Edit, Trash2, BookOpen, Filter } from "lucide-react";
 import { Badge } from "./ui/badge";
 
 interface Course {
-  id: string;
+  id: number;
   code: string;
   name: string;
   credits: number;
   type: string;
-  semester: string;
-  department: string;
-  description: string;
-  minAttendance: number;
+  semester: string | null;
+  department: string | null;
+  description: string | null;
 }
 
-const mockCourses: Course[] = [
-  {
-    id: "1",
-    code: "CS101",
-    name: "Introduction to Programming",
-    credits: 4,
-    type: "Mandatory",
-    semester: "Fall",
-    department: "Computer Science",
-    description: "Basic programming concepts and problem-solving",
-    minAttendance: 75,
-  },
-  {
-    id: "2",
-    code: "CS201",
-    name: "Data Structures and Algorithms",
-    credits: 4,
-    type: "Mandatory",
-    semester: "Spring",
-    department: "Computer Science",
-    description: "Advanced data structures and algorithmic techniques",
-    minAttendance: 75,
-  },
-  {
-    id: "3",
-    code: "CS301",
-    name: "Machine Learning",
-    credits: 3,
-    type: "Elective",
-    semester: "Fall",
-    department: "Computer Science",
-    description: "Introduction to ML algorithms and applications",
-    minAttendance: 70,
-  },
-  {
-    id: "4",
-    code: "CS302",
-    name: "Database Systems",
-    credits: 3,
-    type: "Mandatory",
-    semester: "Spring",
-    department: "Computer Science",
-    description: "Database design, SQL, and transaction management",
-    minAttendance: 75,
-  },
-  {
-    id: "5",
-    code: "EE201",
-    name: "Digital Electronics",
-    credits: 4,
-    type: "Mandatory",
-    semester: "Fall",
-    department: "Electronics Engineering",
-    description: "Digital logic design and circuits",
-    minAttendance: 80,
-  },
-];
+
 
 export function Courses() {
-  const [courses, setCourses] = useState<Course[]>(mockCourses);
+  const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
   const [filterSemester, setFilterSemester] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState<Partial<Course>>({});
+  
 
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
@@ -139,29 +82,64 @@ export function Courses() {
     }
   };
 
-  const handleSave = () => {
-    if (editingCourse) {
-      setCourses(
-        courses.map((c) =>
-          c.id === editingCourse.id ? { ...c, ...formData } : c
-        )
-      );
-    } else {
-      const newCourse: Course = {
-        id: Date.now().toString(),
-        code: formData.code || "",
-        name: formData.name || "",
-        credits: formData.credits || 0,
-        type: formData.type || "",
-        semester: formData.semester || "",
-        department: formData.department || "",
-        description: formData.description || "",
-        minAttendance: formData.minAttendance || 75,
-      };
-      setCourses([...courses, newCourse]);
+  useEffect(() => {
+  async function fetchCourses() {
+    try {
+      const res = await fetch("/api/courses");
+      const data = await res.json();
+      console.log("API data:", data);
+      setCourses(data);
+    } catch (err) {
+      console.error("Failed to load courses", err);
     }
+  }
+
+  fetchCourses();
+}, []);
+
+  
+
+const handleSave = async () => {
+  try {
+    if (editingCourse) {
+      // (we’ll wire PUT later)
+      alert("Edit coming next");
+      return;
+    }
+
+    const payload = {
+      code: formData.code,
+      name: formData.name,
+      credits: formData.credits,
+      department: formData.department,
+      semester: formData.semester,
+      description: formData.description,
+    };
+
+    const res = await fetch("/api/create_course", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || "Failed to create course");
+    }
+
+    // 🔁 Re-fetch courses from DB
+    const refresh = await fetch("/api/courses");
+    const data = await refresh.json();
+    setCourses(Array.isArray(data) ? data : []);
+
     setDialogOpen(false);
-  };
+  } catch (err: any) {
+    alert(err.message);
+  }
+};
+
 
   return (
     <div className="space-y-6">
