@@ -211,19 +211,19 @@ export function Instructors() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Employee ID</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Specialization</TableHead>
-                <TableHead>Courses</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Employee ID</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Name</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Email</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Department</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Specialization</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Courses</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Status</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredInstructors.map((instructor) => (
-                <TableRow key={instructor.id} className="hover:bg-slate-50">
+                <TableRow key={instructor.id} className="hover:bg-slate-50 text-slate-900 ">
                   <TableCell className="font-medium">
                     {instructor.employeeId}
                   </TableCell>

@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Card } from "./ui/card";
-import { Plus, Search, Trash2, ClipboardList } from "lucide-react";
+import { Plus, Search,Edit, Trash2, ClipboardList } from "lucide-react";
 import { Badge } from "./ui/badge";
 
 interface Enrollment {
@@ -132,10 +132,7 @@ export function Enrollments() {
             <p className="text-slate-600">Manage student course enrollments</p>
           </div>
         </div>
-        <Button onClick={handleAdd} className="bg-indigo-600 hover:bg-indigo-700">
-          <Plus className="size-4 mr-2" />
-          Add Enrollment
-        </Button>
+        
       </div>
 
       {/* Search and Filters */}
@@ -187,26 +184,26 @@ export function Enrollments() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Student ID</TableHead>
-                <TableHead>Student Name</TableHead>
-                <TableHead>Course Code</TableHead>
-                <TableHead>Course Name</TableHead>
-                <TableHead>Semester</TableHead>
-                <TableHead>Year</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Grade</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Student ID</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Student Name</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Course Code</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Course Name</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Semester</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Year</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Status</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Grade</TableHead>
+                <TableHead className="text-right hover:bg-slate-50 text-slate-900">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredEnrollments.map((enrollment) => (
-                <TableRow key={enrollment.id} className="hover:bg-slate-50">
+                <TableRow key={enrollment.id} className="hover:bg-slate-50 text-slate-900">
                   <TableCell className="font-medium">
                     {enrollment.studentId}
                   </TableCell>
                   <TableCell>{enrollment.studentName}</TableCell>
                   <TableCell>
-                    <Badge variant="outline">{enrollment.courseCode}</Badge>
+                    <Badge variant="outline"  className="hover:bg-slate-50 text-slate-900" >{enrollment.courseCode}</Badge>
                   </TableCell>
                   <TableCell>{enrollment.courseName}</TableCell>
                   <TableCell>{enrollment.semester}</TableCell>
@@ -224,25 +221,20 @@ export function Enrollments() {
                       {enrollment.status}
                     </Badge>
                   </TableCell>
-                  <TableCell>
-                    {enrollment.grade ? (
-                      <Badge className="bg-amber-100 text-amber-700">
-                        {enrollment.grade}
-                      </Badge>
-                    ) : (
-                      <span className="text-slate-400 text-sm">N/A</span>
-                    )}
-                  </TableCell>
                   <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDelete(enrollment.id)}
-                      className="hover:bg-red-50 text-red-600"
-                    >
-                      <Trash2 className="size-4" />
-                    </Button>
-                  </TableCell>
+  <div className="flex justify-end gap-2">
+    <Select onValueChange={(value) => handleEnrollmentType(course.id, value)}>
+      <SelectTrigger className="w-35 h-8 text-sm  border-slate-300">
+        <SelectValue placeholder="Enroll Type" className="bg-black" />
+      </SelectTrigger>
+      <SelectContent className="bg-black">
+        <SelectItem value="Drop">Drop</SelectItem>
+        <SelectItem value="Withdraw">Withdraw</SelectItem>
+      </SelectContent>
+    </Select>
+    
+  </div>
+</TableCell>
                 </TableRow>
               ))}
             </TableBody>
