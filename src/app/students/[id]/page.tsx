@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
-import { Overview } from "../../components/overview";
+import { Student } from "../../components/student";
 import { Courses } from "../../components/courses";
 import { Instructors } from "../../components/instructors";
 import { Enrollments } from "../../components/enrollments";
@@ -36,7 +36,7 @@ export default function App() {
   const renderPage = () => {
     switch (currentPage) {
       case "overview":
-        return <Overview />;
+        return <Student />;
       case "courses":
         return <Courses />;
       case "instructors":

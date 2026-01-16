@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { DashboardLayout } from "../../components/dashboard-layout";
-import { Overview } from "../../components/overview";
+import { Overview } from "../../components/admin";
 import { Programs } from "../../components/programs";
 import { Courses } from "../../components/courses";
 import { Students } from "../../components/students";

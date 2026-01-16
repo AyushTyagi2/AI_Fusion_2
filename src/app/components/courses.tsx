@@ -208,24 +208,24 @@ const handleSave = async () => {
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Course Name</TableHead>
-                <TableHead>Credits</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Semester</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Min. Attendance</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+              <TableRow className="hover:bg-slate-50 text-slate-900">
+                <TableHead className="hover:bg-slate-50 text-slate-900">Code</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Course Name</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Credits</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Type</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Semester</TableHead>
+                <TableHead className="hover:bg-slate-50 text-slate-900">Department</TableHead>
+                
+                <TableHead className="text-right hover:bg-slate-50 text-slate-900">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {filteredCourses.map((course) => (
-                <TableRow key={course.id} className="hover:bg-slate-50">
+                <TableRow key={course.id} className="hover:bg-slate-50 text-slate-900">
                   <TableCell className="font-medium">{course.code}</TableCell>
-                  <TableCell>{course.name}</TableCell>
-                  <TableCell>{course.credits}</TableCell>
-                  <TableCell>
+                  <TableCell className="hover:bg-slate-50 text-slate-900">{course.name}</TableCell>
+                  <TableCell className="hover:bg-slate-50 text-slate-900">{course.credits}</TableCell>
+                  <TableCell className="hover:bg-slate-50 text-slate-900">
                     <Badge
                       variant={
                         course.type === "Mandatory" ? "default" : "secondary"
@@ -239,29 +239,40 @@ const handleSave = async () => {
                       {course.type}
                     </Badge>
                   </TableCell>
-                  <TableCell>{course.semester}</TableCell>
-                  <TableCell>{course.department}</TableCell>
-                  <TableCell>{course.minAttendance}%</TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleEdit(course)}
-                        className="hover:bg-blue-50"
-                      >
-                        <Edit className="size-4" />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(course.id)}
-                        className="hover:bg-red-50 text-red-600"
-                      >
-                        <Trash2 className="size-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+                  <TableCell className="hover:bg-slate-50 text-slate-900">{course.semester}</TableCell>
+                  <TableCell className="hover:bg-slate-50 text-slate-900">{course.department}</TableCell>
+                 
+<TableCell className="text-right">
+  <div className="flex justify-end gap-2">
+    <Select onValueChange={(value) => handleEnrollmentType(course.id, value)}>
+      <SelectTrigger className="w-[140px] h-8 text-sm  border-slate-300">
+        <SelectValue placeholder="Enroll Type" className="bg-black" />
+      </SelectTrigger>
+      <SelectContent className="bg-black">
+        <SelectItem value="credit">Credit</SelectItem>
+        <SelectItem value="credit-minor">Credit + Minor</SelectItem>
+        <SelectItem value="credit-concentration">Credit + Concentration</SelectItem>
+        <SelectItem value="audit">Audit</SelectItem>
+      </SelectContent>
+    </Select>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => handleEdit(course)}
+      className="hover:bg-blue-50 h-8 w-8 p-0"
+    >
+      <Edit className="size-4 text-slate-600" />
+    </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={() => handleDelete(course.id)}
+      className="hover:bg-red-50 text-red-600 h-8 w-8 p-0"
+    >
+      <Trash2 className="size-4" />
+    </Button>
+  </div>
+</TableCell>
                 </TableRow>
               ))}
             </TableBody>
