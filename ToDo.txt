@@ -1,0 +1,12 @@
+1. Add the functionality:-
+a. if a user chooses credit for a course, then it should appear in the enrollment. 
+steps to do it:-
+1. create an API that links to the dropdown button
+2. use that API to trigger an sql query, which associates the user to the enrolled course
+3. read the db by using another API and by executing it show the same on the frontend using the json.
+4. make sure there is a domain named status in that particular relation status has three modes:- Instructor Approval(true/false), advisor approval(true/false)
+5. Once the approvals are granted, we can integrate @divyanshu's component here which is an automated mailing.
+6. the overview page has a recent activity column where we'll be showing the recent activities such as :- newly added courses for offering, if a course reaches a certain threshold of students like 50 or 100, we can enlist that.
+7. we're going to create a page in the instructors dashboard, replace it by the enrollments page from the student's dashboard. that page will show the courses instructor has opened in it we'll be showing syllabus tab, stats tab, and a feedback tab, feedback tab will hv a button to trigger the feedback.
+8. we would have to create a docker container, that will be used to communicate with frontend via the APIs.
+9. mostly, this is it.......
