@@ -9,4 +9,9 @@ steps to do it:-
 6. the overview page has a recent activity column where we'll be showing the recent activities such as :- newly added courses for offering, if a course reaches a certain threshold of students like 50 or 100, we can enlist that.
 7. we're going to create a page in the instructors dashboard, replace it by the enrollments page from the student's dashboard. that page will show the courses instructor has opened in it we'll be showing syllabus tab, stats tab, and a feedback tab, feedback tab will hv a button to trigger the feedback.
 8. we would have to create a docker container, that will be used to communicate with frontend via the APIs.
-9. mostly, this is it.......z
+9. create an email feature that whenever there's a new user created, he/she first resets password with a temporary password or otp based method.
+10. add google authentication based system to ease up the signIn functionality.
+11. replace the coursee which are appearing as rows with cards. same goes for instructor, and student's enrolled courses.
+12. add the logic for cgpa calculation.
+13. create an attendance taking system(you can import the system given on the old repository).
+14. show the correct analytics on the analytics page.
