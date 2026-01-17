@@ -15,7 +15,7 @@ import {
   Home,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-
+import { useRouter } from "next/navigation";
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -37,10 +37,15 @@ export function DashboardLayout({
   children,
   currentPage,
   onNavigate,
-  onLogout,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const router = useRouter();
+  async function onLogout(){
+    await fetch("/api/auth/logout", {
+      method:"POST",
+    });
+    router.push("/");
+  }
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}

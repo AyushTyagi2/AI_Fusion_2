@@ -5,7 +5,6 @@ import { Input } from "./ui/input";
 import { useRouter } from "next/navigation";
 import { Label } from "./ui/label";
 import { GraduationCap, HelpCircle } from "lucide-react";
-import exampleImage from "figma:asset/7368855791862caa15937624335082736d21b144.png";
 interface LoginProps {
   onLogin: (user: {
     role: "student" | "instructor" | "admin";
@@ -16,43 +15,26 @@ interface LoginProps {
 export function Login({ onLogin }: LoginProps) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
+  const[error, setError] = useState("");
+  const router = useRouter();
+  async function handlemailogin(e:React.FormEvent) {
+    e.preventDefault();
 
-const handleSubmit = (e: React.FormEvent) => {
-  e.preventDefault();
+    setError("");
 
-  if (!loginId || !password) return;
 
-  const email = loginId.toLowerCase();
-  sessionStorage.setItem("studentId", loginId);
+    const res = await fetch("/api/auth/login", {
+      method:"POST",
+      headers: {"Content-Type": "application/json"},
+      body:JSON.stringify({loginId, password}),
+    })
 
-  let role: "student" | "instructor" | "admin";
-  let uniqueId: string;
-
-  if (email === "admin@iitrpr.ac.in") {
-    role = "admin";
-    uniqueId = "admin";
-  } 
-  else if (/^[0-9]{4}[a-z]{2,4}[0-9]+@iitrpr\.ac\.in$/i.test(email)) {
-    role = "student";
-    uniqueId = email.split("@")[0]; // 2023csb1108
-  } 
-  else if (email.endsWith("@iitrpr.ac.in")) {
-    role = "instructor";
-    uniqueId = email.split("@")[0]; // instructor name
-  } 
-  else {
-    alert("Invalid institute email");
-    return;
+    if(!res.ok){
+      setError("Invalid Credentials!!");
+    }
+    const me = await fetch("/api/me").then(r => r.json());
+    router.push(`/students/${me.uuid}`);
   }
-
-  // Store session flag
-  sessionStorage.setItem(
-    "auth",
-    JSON.stringify({ role, uniqueId })
-  );
-
-  onLogin({ role, uniqueId });
-};
 
 
 
@@ -80,9 +62,9 @@ const handleSubmit = (e: React.FormEvent) => {
             <div className="bg-white rounded-lg shadow-lg p-8 border border-slate-200">
               <h2 className="text-xl font-semibold mb-6 text-slate-800">Login</h2>
               
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <div className="space-y-2">
-                  <Label htmlFor="loginId" className="text-sm text-slate-700">
+              <form onSubmit={handlemailogin} className="space-y-5">
+                <div className="space-y-2 text-black">
+                  <Label htmlFor="loginId" className="text-sm text-slate-700 ">
                     Login ID:
                   </Label>
                   <Input
@@ -96,7 +78,7 @@ const handleSubmit = (e: React.FormEvent) => {
                   />
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-2 text-black">
                   <Label htmlFor="password" className="text-sm text-slate-700">
                     Password:
                   </Label>
@@ -112,7 +94,7 @@ const handleSubmit = (e: React.FormEvent) => {
                 </div>
 
                 <div className="flex gap-3 pt-2">
-                  <Button type="submit" onClick={handleSubmit} className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
+                  <Button type="submit" className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
                     Submit
                   </Button>
                   

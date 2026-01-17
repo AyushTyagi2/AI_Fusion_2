@@ -194,3 +194,25 @@ SELECT
     'seed_script'
 FROM users u
 WHERE u.login_id = 'advisor2';
+
+INSERT INTO users (
+    login_id,
+    password_hashed,
+    email,
+    first_name,
+    last_name,
+    role,
+    person_id,
+    created_by
+)
+SELECT
+    '2023csb1102',
+    '$2b$10$wOTDhB8ECMXlzlg5cnDuR.ojTRpFhUW38IXIkj5NBDjXLTYtJYTpi',
+    '2023csb1102@iitrpr.ac.in',
+    'Aarav',
+    'Sharma',
+    'STU',
+    p.id,
+    'seed_script'
+FROM person p
+WHERE p.org_id = '2023CSB1108';
