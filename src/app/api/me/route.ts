@@ -57,3 +57,4 @@ export async function GET() {
 //const hash = await bcrypt.hash("test1234", 10);
 //console.log(hash);
 //$2b$10$wOTDhB8ECMXlzlg5cnDuR.ojTRpFhUW38IXIkj5NBDjXLTYtJYTpi
+//$2b$10$wOTDhB8ECMXlzlg5cnDuR.ojTRpFhUW38IXIkj5NBDjXLTYtJYTpi

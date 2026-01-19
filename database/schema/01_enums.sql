@@ -8,7 +8,7 @@ CREATE TYPE user_role AS ENUM (
     'STU',      -- Student
     'FAC',      -- Faculty
     'ADM',      -- Administrator
-    'STAFF',     -- Staff
+    'STAFF'     -- Staff
 );
 
 -- Gender types
