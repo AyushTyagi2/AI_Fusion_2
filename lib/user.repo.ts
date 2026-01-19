@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import { queryWithTimeout } from "@/lib/db";
 
 export interface DbUser {
   id: number;
@@ -12,8 +12,9 @@ export interface DbUser {
 }
 
 export async function findUserByEmail(email: string): Promise<DbUser | null> {
-  const result = await query(
-    `
+  try {
+    const result = await queryWithTimeout(
+      `
     SELECT
       id,
       uuid,
@@ -28,12 +29,16 @@ export async function findUserByEmail(email: string): Promise<DbUser | null> {
       AND is_deleted = FALSE
     LIMIT 1
     `,
-    [email]
-  );
+      [email]
+    );
 
-  if (result.rowCount === 0) {
-    return null;
+    if (result.rowCount === 0) {
+      return null;
+    }
+
+    return result.rows[0];
+  } catch (err) {
+    console.error("findUserByEmail error:", err);
+    throw err;
   }
-
-  return result.rows[0];
 }

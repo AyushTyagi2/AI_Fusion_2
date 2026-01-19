@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import pool from "@/lib/db";
+import { queryWithTimeout } from "@/lib/db";
 
 export async function POST(req: Request) {
   try {
@@ -22,7 +22,7 @@ export async function POST(req: Request) {
     }
 
     // 1️⃣ Insert into courses
-    const courseResult = await pool.query(
+    const courseResult = await queryWithTimeout(
       `
       INSERT INTO courses (
         code,
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     const courseId = courseResult.rows[0].id;
 
     // 2️⃣ Optional: create offering
-    await pool.query(
+    await queryWithTimeout(
       `
       INSERT INTO course_offerings (
         acad_session,

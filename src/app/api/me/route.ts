@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { verifyJWT } from "@/lib/jwt";
-import { query } from "@/lib/db";
+import { queryWithTimeout } from "@/lib/db";
 
 export async function GET() {
   // ✅ cookies() is async
@@ -19,7 +19,7 @@ export async function GET() {
     const payload = verifyJWT(token);
     const userUuid = payload.sub;
 
-    const result = await query(
+    const result = await queryWithTimeout(
       `
       SELECT
         uuid,
