@@ -15,3 +15,5 @@ steps to do it:-
 12. add the logic for cgpa calculation.
 13. create an attendance taking system(you can import the system given on the old repository).
 14. show the correct analytics on the analytics page.
+15. Time table generation system.
+16. Elective credits system.
