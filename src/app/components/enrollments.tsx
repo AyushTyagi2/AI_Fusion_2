@@ -1,4 +1,3 @@
-
 "use client";
 import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
@@ -27,8 +26,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Card } from "./ui/card";
-import { Plus, Search,Edit, Trash2, ClipboardList } from "lucide-react";
-import { Badge } from "./ui/badge";
+import { Search, GraduationCap } from "lucide-react";
 
 interface Enrollment {
   id: string;
@@ -41,20 +39,364 @@ interface Enrollment {
   enrollmentDate: string;
   status: string;
   grade?: string;
+  credits?: number;
+  courseType?: string;
 }
 
+const mockEnrollments: Enrollment[] = [
+  // 2023-I (Spring)
+  {
+    id: "1",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "MA101",
+    courseName: "CALCULUS (3-1-0-5-4)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "D",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "2",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "CY101",
+    courseName: "CHEMISTRY FOR ENGINEERS (3-1-2-6-4)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "B-",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "3",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "GE103",
+    courseName: "INTRODUCTION TO COMPUTING AND DATA STRUCTURES (3-0-3-15/2-4.5)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "C-",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "4",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "HS103",
+    courseName: "PROFESSIONAL ENGLISH COMMUNICATION (2-0-2-5-3)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "C",
+    credits: 2,
+    courseType: "Credit"
+  },
+  {
+    id: "5",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "NO101",
+    courseName: "NSO I (0-0-2-1-1)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "A",
+    credits: 0,
+    courseType: "Credit"
+  },
+  {
+    id: "6",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "GE105",
+    courseName: "ENGINEERING DRAWING (0-0-3-3/2-1.5)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "A-",
+    credits: 0,
+    courseType: "Credit"
+  },
+  {
+    id: "7",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "GE101",
+    courseName: "TECHNOLOGY MUSEUM LAB (0-0-2-1-1)",
+    semester: "Spring",
+    year: 2023,
+    enrollmentDate: "2023-01-15",
+    status: "Completed",
+    grade: "B",
+    credits: 0,
+    courseType: "Credit"
+  },
+  // 2023-II (Fall)
+  {
+    id: "8",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "CS101",
+    courseName: "DISCRETE MATHEMATICAL STRUCTURES (3-1-0-5-3)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "C",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "9",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "HS101",
+    courseName: "HISTORY OF TECHNOLOGY (3/2-1/2-0-5/2-1.5)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "B",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "10",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "PH101",
+    courseName: "Physics for Engineers (3-1-0-5-3)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "C",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "11",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "PH102",
+    courseName: "Physics for Engineers Lab (0-0-4-2-2)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "A",
+    credits: 0,
+    courseType: "Credit"
+  },
+  {
+    id: "12",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "MA102",
+    courseName: "LINEAR ALGEBRA, INTEGRAL TRANSFORMS AND SPECIAL FUNCTIONS (3-1-0-5-3)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "D",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "13",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "GE104",
+    courseName: "INTRODUCTION TO ELECTRICAL ENGINEERING (2-2/3-2-13/3-3)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "C",
+    credits: 2,
+    courseType: "Credit"
+  },
+  {
+    id: "14",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "GE102",
+    courseName: "WORKSHOP PRACTICE (0-0-4-2-2)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "B-",
+    credits: 0,
+    courseType: "Credit"
+  },
+  {
+    id: "15",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "NO102",
+    courseName: "NSO II (0-0-2-1-1)",
+    semester: "Fall",
+    year: 2023,
+    enrollmentDate: "2023-08-20",
+    status: "Completed",
+    grade: "A",
+    credits: 0,
+    courseType: "Credit"
+  },
+  // 2024-I (Spring)
+  {
+    id: "16",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "CS201",
+    courseName: "DATA STRUCTURES AND ALGORITHMS (3-0-2-5-4)",
+    semester: "Spring",
+    year: 2024,
+    enrollmentDate: "2024-01-15",
+    status: "Completed",
+    grade: "B+",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "17",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "CS202",
+    courseName: "COMPUTER ORGANIZATION AND ARCHITECTURE (3-0-2-5-4)",
+    semester: "Spring",
+    year: 2024,
+    enrollmentDate: "2024-01-15",
+    status: "Completed",
+    grade: "A-",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "18",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "MA201",
+    courseName: "PROBABILITY AND STATISTICS (3-1-0-5-3)",
+    semester: "Spring",
+    year: 2024,
+    enrollmentDate: "2024-01-15",
+    status: "Completed",
+    grade: "B",
+    credits: 3,
+    courseType: "Credit"
+  },
+  {
+    id: "19",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "HS201",
+    courseName: "ENVIRONMENTAL SCIENCE (2-0-0-2-2)",
+    semester: "Spring",
+    year: 2024,
+    enrollmentDate: "2024-01-15",
+    status: "Completed",
+    grade: "A",
+    credits: 2,
+    courseType: "Credit"
+  },
+  {
+    id: "20",
+    studentId: "2023-CS-001",
+    studentName: "John Doe",
+    courseCode: "CS203",
+    courseName: "OBJECT ORIENTED PROGRAMMING (2-0-2-4-3)",
+    semester: "Spring",
+    year: 2024,
+    enrollmentDate: "2024-01-15",
+    status: "Active",
+    grade: undefined,
+    credits: 2,
+    courseType: "Credit"
+  }
+];
 
 export function Enrollments() {
-  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>(mockEnrollments);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSemester, setFilterSemester] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<Enrollment>>({});
+
   const getStudentId = () => {
-  if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("studentId");
-};
+    if (typeof window === "undefined") return null;
+    return sessionStorage.getItem("studentId");
+  };
+
+  const gradeToPoints: { [key: string]: number } = {
+    'A': 10, 'A-': 9,
+     'B': 8, 'B-': 7,
+     'C': 6, 'C-': 5,
+    'D': 4, 'E' : 0,
+    'F': 0
+  };
+
+  // Extract credits from course name format like (3-1-0-5-3)
+  const extractCredits = (courseName: string): number => {
+    const match = courseName.match(/\([\d\/-]+\)$/);
+    if (match) {
+      const numbers = match[0].replace(/[()]/g, '').split('-');
+      const lastNum = numbers[numbers.length - 1];
+      // Handle fractional credits like 4.5
+      return parseFloat(lastNum) || 0;
+    }
+    return 0;
+  };
+
+  const calculateGPA = (enrollmentList: Enrollment[]) => {
+    let totalPoints = 0;
+    let totalCredits = 0;
+
+    enrollmentList.forEach(enrollment => {
+      if (enrollment.grade && enrollment.status === 'Completed') {
+        const credits = extractCredits(enrollment.courseName);
+        const points = gradeToPoints[enrollment.grade] || 0;
+        totalPoints += points * credits;
+        totalCredits += credits;
+      }
+    });
+
+    return totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00';
+  };
+
+  const groupBySemester = () => {
+    const grouped: { [key: string]: Enrollment[] } = {};
+    
+    enrollments.forEach(enrollment => {
+      const semesterKey = `${enrollment.year}-${enrollment.semester}`;
+      if (!grouped[semesterKey]) {
+        grouped[semesterKey] = [];
+      }
+      grouped[semesterKey].push(enrollment);
+    });
+
+    return Object.entries(grouped).sort((a, b) => {
+      const [yearA, semA] = a[0].split('-');
+      const [yearB, semB] = b[0].split('-');
+      if (yearA !== yearB) return parseInt(yearA) - parseInt(yearB);
+      const semOrder: { [key: string]: number } = { 'Spring': 1, 'Summer': 2, 'Fall': 3 };
+      return (semOrder[semA] || 0) - (semOrder[semB] || 0);
+    });
+  };
 
   const filteredEnrollments = enrollments.filter((enrollment) => {
     const matchesSearch =
@@ -69,37 +411,34 @@ export function Enrollments() {
     return matchesSearch && matchesStatus && matchesSemester;
   });
 
-  const handleAdd = () => {
-    setFormData({});
-    setDialogOpen(true);
+  const handleEnrollmentType = (id: string, type: string) => {
+    setEnrollments(enrollments.map(e => 
+      e.id === id ? { ...e, status: type === 'Drop' ? 'Dropped' : 'Withdrawn' } : e
+    ));
   };
-
-  const handleDelete = (id: string) => {
-    if (confirm("Are you sure you want to delete this enrollment?")) {
-      setEnrollments(enrollments.filter((e) => e.id !== id));
-    }
-  };
-
 
   useEffect(() => {
-  async function fetchEnrollments() {
-    const studentId = getStudentId();
-    if (!studentId) return;
+    async function fetchEnrollments() {
+      const studentId = getStudentId();
+      if (!studentId) {
+        // Use mock data if no studentId
+        setEnrollments(mockEnrollments);
+        return;
+      }
 
-    try {
-      const res = await fetch(`/api/enrollments?studentId=${studentId}`);
-      const data = await res.json();
-      console.log("API DATA:", data);
-      setEnrollments(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error("Failed to load enrollments", err);
-      setEnrollments([]);
+      try {
+        const res = await fetch(`/api/enrollments?studentId=${studentId}`);
+        const data = await res.json();
+        console.log("API DATA:", data);
+        setEnrollments(Array.isArray(data) ? data : mockEnrollments);
+      } catch (err) {
+        console.error("Failed to load enrollments", err);
+        setEnrollments(mockEnrollments);
+      }
     }
-  }
 
-  fetchEnrollments();
-}, []);
-
+    fetchEnrollments();
+  }, []);
 
   const handleSave = () => {
     const newEnrollment: Enrollment = {
@@ -114,133 +453,157 @@ export function Enrollments() {
         formData.enrollmentDate || new Date().toISOString().split("T")[0],
       status: formData.status || "Active",
       grade: formData.grade,
+      courseType: formData.courseType || "Credit",
     };
     setEnrollments([...enrollments, newEnrollment]);
     setDialogOpen(false);
   };
 
+  const groupedSemesters = groupBySemester();
+  let cumulativeCredits = 0;
+  let cumulativePoints = 0;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-slate-50 p-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="bg-indigo-500 p-3 rounded-lg">
-            <ClipboardList className="size-6 text-white" />
+      <div className="bg-white rounded-lg shadow-sm p-6 border border-slate-200">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="bg-indigo-600 p-3 rounded-lg">
+            <GraduationCap className="size-8 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-slate-800">Enrollments</h1>
-            <p className="text-slate-600">Manage student course enrollments</p>
+            <h1 className="text-3xl font-bold text-slate-900">Academics for Credit Courses</h1>
+            <p className="text-slate-600 mt-1">Academic Transcript</p>
           </div>
         </div>
-        
+
+        {/* Search and Filters */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+            <Input
+              placeholder="Search courses..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 border-slate-300"
+            />
+          </div>
+          <Select value={filterStatus} onValueChange={setFilterStatus}>
+            <SelectTrigger className="border-slate-300">
+              <SelectValue placeholder="Filter by Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="Active">Active</SelectItem>
+              <SelectItem value="Completed">Completed</SelectItem>
+              <SelectItem value="Dropped">Dropped</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={filterSemester} onValueChange={setFilterSemester}>
+            <SelectTrigger className="border-slate-300">
+              <SelectValue placeholder="Filter by Semester" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Semesters</SelectItem>
+              <SelectItem value="Spring">Spring</SelectItem>
+              <SelectItem value="Fall">Fall</SelectItem>
+              <SelectItem value="Summer">Summer</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      {/* Search and Filters */}
-      <Card className="p-4 border border-slate-200">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-              <Input
-                placeholder="Search enrollments..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
-          <div>
-            <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Status</SelectItem>
-                <SelectItem value="Active">Active</SelectItem>
-                <SelectItem value="Completed">Completed</SelectItem>
-                <SelectItem value="Dropped">Dropped</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Select value={filterSemester} onValueChange={setFilterSemester}>
-              <SelectTrigger>
-                <SelectValue placeholder="Filter by Semester" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Semesters</SelectItem>
-                <SelectItem value="Spring">Spring</SelectItem>
-                <SelectItem value="Fall">Fall</SelectItem>
-                <SelectItem value="Summer">Summer</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-      </Card>
+      {/* Semester-wise Enrollment Tables */}
+      <div className="space-y-6">
+        {groupedSemesters.map(([semesterKey, semesterEnrollments], index) => {
+          const [year, semester] = semesterKey.split('-');
+          const semesterNum = semester === 'Spring' ? 'I' : semester === 'Summer' ? 'II' : 'III';
+          
+          const completedEnrollments = semesterEnrollments.filter(e => e.status === 'Completed');
+          const semesterCredits = completedEnrollments.reduce((sum, e) => sum + extractCredits(e.courseName), 0);
+          
+          let semesterPoints = 0;
+          completedEnrollments.forEach(e => {
+            if (e.grade) {
+              const credits = extractCredits(e.courseName);
+              semesterPoints += (gradeToPoints[e.grade] || 0) * credits;
+            }
+          });
+          
+          const sgpa = semesterCredits > 0 ? (semesterPoints / semesterCredits).toFixed(2) : '0.00';
+          
+          cumulativeCredits += semesterCredits;
+          cumulativePoints += semesterPoints;
+          const cgpa = cumulativeCredits > 0 ? (cumulativePoints / cumulativeCredits).toFixed(2) : '0.00';
 
-      {/* Enrollments Table */}
-      <Card className="border border-slate-200">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Student ID</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Student Name</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Course Code</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Course Name</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Semester</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Year</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Status</TableHead>
-                <TableHead className="hover:bg-slate-50 text-slate-900">Grade</TableHead>
-                <TableHead className="text-right hover:bg-slate-50 text-slate-900">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredEnrollments.map((enrollment) => (
-                <TableRow key={enrollment.id} className="hover:bg-slate-50 text-slate-900">
-                  <TableCell className="font-medium">
-                    {enrollment.studentId}
-                  </TableCell>
-                  <TableCell>{enrollment.studentName}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline"  className="hover:bg-slate-50 text-slate-900" >{enrollment.courseCode}</Badge>
-                  </TableCell>
-                  <TableCell>{enrollment.courseName}</TableCell>
-                  <TableCell>{enrollment.semester}</TableCell>
-                  <TableCell>{enrollment.year}</TableCell>
-                  <TableCell>
-                    <Badge
-                      className={
-                        enrollment.status === "Active"
-                          ? "bg-green-100 text-green-700"
-                          : enrollment.status === "Completed"
-                          ? "bg-blue-100 text-blue-700"
-                          : "bg-red-100 text-red-700"
-                      }
-                    >
-                      {enrollment.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-  <div className="flex justify-end gap-2">
-    <Select onValueChange={(value) => handleEnrollmentType(course.id, value)}>
-      <SelectTrigger className="w-35 h-8 text-sm  border-slate-300">
-        <SelectValue placeholder="Enroll Type" className="bg-black" />
-      </SelectTrigger>
-      <SelectContent className="bg-black">
-        <SelectItem value="Drop">Drop</SelectItem>
-        <SelectItem value="Withdraw">Withdraw</SelectItem>
-      </SelectContent>
-    </Select>
-    
-  </div>
-</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      </Card>
+          return (
+            <Card key={semesterKey} className="border border-slate-300 shadow-sm overflow-hidden">
+              {/* Semester Header */}
+              <div className="bg-slate-900 text-white px-6 py-3 text-sm font-medium">
+                Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits registered: {semesterCredits} | Earned Credits: {semesterCredits} | Cumul. Earned Credits: {cumulativeCredits} | CGPA: {cgpa}
+              </div>
+
+              {/* Table */}
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-slate-100 hover:bg-slate-100">
+                      <TableHead className="text-slate-900 font-semibold text-center w-12">#</TableHead>
+                      <TableHead className="text-slate-900 font-semibold">Course</TableHead>
+                      <TableHead className="text-slate-900 font-semibold text-center">Type</TableHead>
+                      <TableHead className="text-slate-900 font-semibold text-center">Status</TableHead>
+                      <TableHead className="text-slate-900 font-semibold text-center">Category</TableHead>
+                      <TableHead className="text-slate-900 font-semibold text-center">Grade</TableHead>
+                      <TableHead className="text-slate-900 font-semibold text-center">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {semesterEnrollments.map((enrollment, idx) => (
+                      <TableRow 
+                        key={enrollment.id} 
+                        className={idx % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50 hover:bg-slate-100'}
+                      >
+                        <TableCell className="text-center font-medium text-slate-900">
+                          {idx + 1}
+                        </TableCell>
+                        <TableCell className="text-slate-900">
+                          <div className="font-medium">{enrollment.courseCode} - {enrollment.courseName}</div>
+                          <div className="text-xs text-slate-500">({enrollment.status})</div>
+                        </TableCell>
+                        <TableCell className="text-center text-slate-900">
+                          {enrollment.courseType || 'Credit'}
+                        </TableCell>
+                        <TableCell className="text-center text-slate-900">
+                          Enrolled
+                        </TableCell>
+                        <TableCell className="text-center text-slate-900 font-medium">
+                          {enrollment.courseCode?.substring(0, 2) || 'GR'}
+                        </TableCell>
+                        <TableCell className="text-center font-semibold text-slate-900">
+                          {enrollment.grade || '-'}
+                        </TableCell>
+                        <TableCell className="text-center">
+                          {enrollment.status === 'Active' && (
+                            <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
+                              <SelectTrigger className="w-28 h-8 text-xs border-slate-300">
+                                <SelectValue placeholder="Action" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Drop">Drop</SelectItem>
+                                <SelectItem value="Withdraw">Withdraw</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
 
       {/* Add Enrollment Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -327,15 +690,30 @@ export function Enrollments() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="enrollmentDate">Enrollment Date</Label>
-              <Input
-                id="enrollmentDate"
-                type="date"
-                value={formData.enrollmentDate || ""}
-                onChange={(e) =>
-                  setFormData({ ...formData, enrollmentDate: e.target.value })
+              <Label htmlFor="grade">Grade</Label>
+              <Select
+                value={formData.grade}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, grade: value })
                 }
-              />
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select grade" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="A+">A+</SelectItem>
+                  <SelectItem value="A">A</SelectItem>
+                  <SelectItem value="A-">A-</SelectItem>
+                  <SelectItem value="B+">B+</SelectItem>
+                  <SelectItem value="B">B</SelectItem>
+                  <SelectItem value="B-">B-</SelectItem>
+                  <SelectItem value="C+">C+</SelectItem>
+                  <SelectItem value="C">C</SelectItem>
+                  <SelectItem value="C-">C-</SelectItem>
+                  <SelectItem value="D">D</SelectItem>
+                  <SelectItem value="F">F</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
