@@ -1,42 +1,41 @@
 import { Pool } from "pg";
-console.log("DB ENV AT LOAD TIME:", {
-  DATABASE_URL: process.env.DATABASE_URL,
-  PG_HOST: process.env.PG_HOST,
-  PG_USER: process.env.PG_USER,
-  PG_DB: process.env.PG_DB,
-});
 
-const connectionString = 'postgresql://neondb_owner:npg_9l7gmeKpGakz@ep-weathered-bush-ahprbpiy-pooler.c-3.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+// Prevent multiple pools in Next.js dev (hot reload safe)
+declare global {
+  // eslint-disable-next-line no-var
+  var _pgPool: Pool | undefined;
+}
 
-export const pool = connectionString
-  ? new Pool({
-      connectionString,
-      max: Number(process.env.PG_POOL_MAX) || 10,
-      idleTimeoutMillis: Number(process.env.PG_IDLE_TIMEOUT_MS) || 30000,
-    })
-  : new Pool({
-      host: process.env.PG_HOST || "127.0.0.1",
-      user: process.env.PG_USER || "postgres",
-      password: process.env.PG_PASSWORD,
-      database: process.env.PG_DB || "mywebapp",
-      port: Number(process.env.PG_PORT) || 5432,
-      max: Number(process.env.PG_POOL_MAX) || 10,
-      idleTimeoutMillis: Number(process.env.PG_IDLE_TIMEOUT_MS) || 30000,
-    });
+if (!process.env.DATABASE_URL) {
+  throw new Error("DATABASE_URL is not defined");
+}
 
-export const query = (text: string, params?: any[]) => pool.query(text, params);
+export const pool =
+  global._pgPool ??
+  (global._pgPool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: 10,
+    idleTimeoutMillis: 30_000,
+    ssl: {
+      rejectUnauthorized: false, // required for Neon
+    },
+  }));
+
+export const query = (text: string, params?: any[]) =>
+  pool.query(text, params);
 
 export const queryWithTimeout = async (
   text: string,
   params?: any[],
-  timeoutMs: number = Number(process.env.PG_QUERY_TIMEOUT_MS) || 5000
+  timeoutMs = 5000
 ) => {
-  return Promise.race<any>([
-    pool.query(text, params),
-    new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("DB query timeout")), timeoutMs)
-    ),
-  ]);
+  const client = await pool.connect();
+  try {
+    await client.query(`SET statement_timeout = ${timeoutMs}`);
+    return await client.query(text, params);
+  } finally {
+    client.release();
+  }
 };
 
 export default pool;
