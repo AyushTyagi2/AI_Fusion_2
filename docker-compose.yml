@@ -1,21 +1,17 @@
 version: '3.8'
 
 services:
-
-  # Service 2: PostgreSQL Database
   db:
     image: postgres:16-alpine
+    container_name: dep26-postgres
+    restart: unless-stopped
     env_file:
       - .env
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: mywebapp
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./database/schema:/docker-entrypoint-initdb.d:ro
 
-# Persist database data even if containers are stopped
 volumes:
   postgres_data:
