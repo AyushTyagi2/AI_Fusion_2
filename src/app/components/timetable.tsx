@@ -1,65 +1,85 @@
-import React, { useState } from 'react';
-import { Calendar, Clock, BookOpen, LogOut } from 'lucide-react';
+// timetable.tsx
+import React, { useEffect, useState } from 'react';
+import { Clock } from 'lucide-react';
+
+type TimetableGrid = Record<string, Record<string, string>>; // day -> timeslot -> subject
+
+const timeSlots = ["8-9", "9-10", "10-11", "11-12", "12-1", "1-2", "2-3", "3-4"];
+const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+// Map a python time string "08:00 - 08:50" -> "8-9"
+function pythonTimeToSlot(p: string): string | null {
+  if (!p) return null;
+  // extract starting hour
+  const m = p.match(/^\s*(\d{1,2})\s*:\s*\d{2}/);
+  if (!m) {
+    // try fallback like "08:00 - 08:50"
+    const m2 = p.match(/^\s*(\d{1,2})/);
+    if (!m2) return null;
+    const h = parseInt(m2[1], 10);
+    return `${h}-${h + 1}`;
+  }
+  const h = parseInt(m[1], 10);
+  return `${h}-${h + 1}`;
+}
 
 const TimetablePage = () => {
-  // Sample timetable data structure
-  const [timetableData] = useState({
-    monday: {
-      "8-9": "Mathematics",
-      "9-10": "Physics",
-      "10-11": "Break",
-      "11-12": "Computer Science",
-      "12-1": "English",
-      "1-2": "Lunch",
-      "2-3": "Chemistry",
-      "3-4": "Lab Session"
-    },
-    tuesday: {
-      "8-9": "Database Systems",
-      "9-10": "Algorithms",
-      "10-11": "Break",
-      "11-12": "Web Development",
-      "12-1": "Software Engineering",
-      "1-2": "Lunch",
-      "2-3": "Machine Learning",
-      "3-4": "Project Work"
-    },
-    wednesday: {
-      "8-9": "Data Structures",
-      "9-10": "Operating Systems",
-      "10-11": "Break",
-      "11-12": "Networks",
-      "12-1": "Theory of Computation",
-      "1-2": "Lunch",
-      "2-3": "AI Fundamentals",
-      "3-4": "Tutorial"
-    },
-    thursday: {
-      "8-9": "Discrete Mathematics",
-      "9-10": "Computer Architecture",
-      "10-11": "Break",
-      "11-12": "Compiler Design",
-      "12-1": "Cloud Computing",
-      "1-2": "Lunch",
-      "2-3": "Cybersecurity",
-      "3-4": "Lab Session"
-    },
-    friday: {
-      "8-9": "Research Methodology",
-      "9-10": "Seminar",
-      "10-11": "Break",
-      "11-12": "Elective - Blockchain",
-      "12-1": "Professional Ethics",
-      "1-2": "Lunch",
-      "2-3": "Project Presentation",
-      "3-4": ""
+  const [timetableData, setTimetableData] = useState<TimetableGrid>(() => {
+    // initial placeholder empty grid
+    const init: TimetableGrid = {};
+    for (const d of days) {
+      init[d.toLowerCase()] = {};
+      for (const t of timeSlots) init[d.toLowerCase()][t] = "";
     }
+    return init;
   });
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
 
-  const timeSlots = ["8-9", "9-10", "10-11", "11-12", "12-1", "1-2", "2-3", "3-4"];
-  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  useEffect(() => {
+    const csvPath = "/absolute/or/relative/path/to/timetable.csv"; // change to actual CSV path accessible by your API
+    const courses = ["CS202", "CS204", "CS304"]; // placeholder; or build dynamically
+    const q = `csv=${encodeURIComponent(csvPath)}&courses=${encodeURIComponent(courses.join(","))}`;
 
-  const getCardColor = (subject) => {
+    setLoading(true);
+    fetch(`/api/timetable?${q}`)
+      .then(async (r) => {
+        if (!r.ok) throw new Error("Failed to fetch timetable: " + r.statusText);
+        return r.json();
+      })
+      .then((data) => {
+        // data is expected like { "Monday": {"08:00 - 08:50": "CS202", ...}, ...}
+        const newGrid: TimetableGrid = {};
+        for (const d of days) {
+          newGrid[d.toLowerCase()] = {};
+          for (const ts of timeSlots) newGrid[d.toLowerCase()][ts] = "";
+        }
+        for (const dayKey of Object.keys(data)) {
+          const dayNorm = dayKey.toLowerCase();
+          if (!(dayNorm in newGrid)) continue;
+          const times = data[dayKey];
+          for (const pythonTime of Object.keys(times)) {
+            const subject = times[pythonTime];
+            if (!subject) continue;
+            const slot = pythonTimeToSlot(pythonTime);
+            if (!slot) continue;
+            // only set if the slot exists in our UI mapping
+            if (slot in newGrid[dayNorm]) {
+              newGrid[dayNorm][slot] = subject;
+            }
+          }
+        }
+        setTimetableData(newGrid);
+        setErr(null);
+      })
+      .catch((e) => {
+        console.error(e);
+        setErr(e.message);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  const getCardColor = (subject: string | undefined) => {
     if (!subject) return "bg-gray-50 border-gray-200";
     if (subject.toLowerCase().includes("break") || subject.toLowerCase().includes("lunch")) {
       return "bg-orange-50 border-orange-200";
@@ -72,17 +92,11 @@ const TimetablePage = () => {
 
   return (
     <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
-      
-
-      {/* Main Content */}
       <div className="flex-1 overflow-auto">
-        {/* Header */}
-       
-        {/* Timetable Grid */}
         <div className="p-8">
+          {loading && <div>Loading timetable...</div>}
+          {err && <div className="text-red-600">Error: {err}</div>}
           <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-            {/* Time Header */}
             <div className="grid grid-cols-9 border-b bg-gray-50">
               <div className="p-4 font-semibold text-gray-700 border-r">Day/Time</div>
               {timeSlots.map((time) => (
@@ -93,7 +107,6 @@ const TimetablePage = () => {
               ))}
             </div>
 
-            {/* Timetable Rows */}
             {days.map((day) => (
               <div key={day} className="grid grid-cols-9 border-b last:border-b-0">
                 <div className="p-4 font-semibold text-gray-700 bg-gray-50 border-r flex items-center">
@@ -117,7 +130,6 @@ const TimetablePage = () => {
             ))}
           </div>
 
-          {/* Legend */}
           <div className="mt-6 flex gap-4 items-center">
             <span className="text-sm font-medium text-gray-700">Legend:</span>
             <div className="flex items-center gap-2">
