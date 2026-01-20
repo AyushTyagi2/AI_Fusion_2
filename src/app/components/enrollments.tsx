@@ -26,7 +26,7 @@ import {
   SelectValue,
 } from "./ui/select";
 import { Card } from "./ui/card";
-import { Search, GraduationCap } from "lucide-react";
+import { Search, GraduationCap, Loader2 } from "lucide-react";
 
 interface Enrollment {
   id: string;
@@ -43,299 +43,15 @@ interface Enrollment {
   courseType?: string;
 }
 
-const mockEnrollments: Enrollment[] = [
-  // 2023-I (Spring)
-  {
-    id: "1",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "MA101",
-    courseName: "CALCULUS (3-1-0-5-4)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "D",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "2",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "CY101",
-    courseName: "CHEMISTRY FOR ENGINEERS (3-1-2-6-4)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "B-",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "3",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "GE103",
-    courseName: "INTRODUCTION TO COMPUTING AND DATA STRUCTURES (3-0-3-15/2-4.5)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "C-",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "4",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "HS103",
-    courseName: "PROFESSIONAL ENGLISH COMMUNICATION (2-0-2-5-3)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "C",
-    credits: 2,
-    courseType: "Credit"
-  },
-  {
-    id: "5",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "NO101",
-    courseName: "NSO I (0-0-2-1-1)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "A",
-    credits: 0,
-    courseType: "Credit"
-  },
-  {
-    id: "6",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "GE105",
-    courseName: "ENGINEERING DRAWING (0-0-3-3/2-1.5)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "A-",
-    credits: 0,
-    courseType: "Credit"
-  },
-  {
-    id: "7",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "GE101",
-    courseName: "TECHNOLOGY MUSEUM LAB (0-0-2-1-1)",
-    semester: "Spring",
-    year: 2023,
-    enrollmentDate: "2023-01-15",
-    status: "Completed",
-    grade: "B",
-    credits: 0,
-    courseType: "Credit"
-  },
-  // 2023-II (Fall)
-  {
-    id: "8",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "CS101",
-    courseName: "DISCRETE MATHEMATICAL STRUCTURES (3-1-0-5-3)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "C",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "9",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "HS101",
-    courseName: "HISTORY OF TECHNOLOGY (3/2-1/2-0-5/2-1.5)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "B",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "10",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "PH101",
-    courseName: "Physics for Engineers (3-1-0-5-3)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "C",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "11",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "PH102",
-    courseName: "Physics for Engineers Lab (0-0-4-2-2)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "A",
-    credits: 0,
-    courseType: "Credit"
-  },
-  {
-    id: "12",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "MA102",
-    courseName: "LINEAR ALGEBRA, INTEGRAL TRANSFORMS AND SPECIAL FUNCTIONS (3-1-0-5-3)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "D",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "13",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "GE104",
-    courseName: "INTRODUCTION TO ELECTRICAL ENGINEERING (2-2/3-2-13/3-3)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "C",
-    credits: 2,
-    courseType: "Credit"
-  },
-  {
-    id: "14",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "GE102",
-    courseName: "WORKSHOP PRACTICE (0-0-4-2-2)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "B-",
-    credits: 0,
-    courseType: "Credit"
-  },
-  {
-    id: "15",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "NO102",
-    courseName: "NSO II (0-0-2-1-1)",
-    semester: "Fall",
-    year: 2023,
-    enrollmentDate: "2023-08-20",
-    status: "Completed",
-    grade: "A",
-    credits: 0,
-    courseType: "Credit"
-  },
-  // 2024-I (Spring)
-  {
-    id: "16",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "CS201",
-    courseName: "DATA STRUCTURES AND ALGORITHMS (3-0-2-5-4)",
-    semester: "Spring",
-    year: 2024,
-    enrollmentDate: "2024-01-15",
-    status: "Completed",
-    grade: "B+",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "17",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "CS202",
-    courseName: "COMPUTER ORGANIZATION AND ARCHITECTURE (3-0-2-5-4)",
-    semester: "Spring",
-    year: 2024,
-    enrollmentDate: "2024-01-15",
-    status: "Completed",
-    grade: "A-",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "18",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "MA201",
-    courseName: "PROBABILITY AND STATISTICS (3-1-0-5-3)",
-    semester: "Spring",
-    year: 2024,
-    enrollmentDate: "2024-01-15",
-    status: "Completed",
-    grade: "B",
-    credits: 3,
-    courseType: "Credit"
-  },
-  {
-    id: "19",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "HS201",
-    courseName: "ENVIRONMENTAL SCIENCE (2-0-0-2-2)",
-    semester: "Spring",
-    year: 2024,
-    enrollmentDate: "2024-01-15",
-    status: "Completed",
-    grade: "A",
-    credits: 2,
-    courseType: "Credit"
-  },
-  {
-    id: "20",
-    studentId: "2023-CS-001",
-    studentName: "John Doe",
-    courseCode: "CS203",
-    courseName: "OBJECT ORIENTED PROGRAMMING (2-0-2-4-3)",
-    semester: "Spring",
-    year: 2024,
-    enrollmentDate: "2024-01-15",
-    status: "Active",
-    grade: undefined,
-    credits: 2,
-    courseType: "Credit"
-  }
-];
-
 function getStudentId() {
   if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("studentId") || "2023-CS-001";
+  return sessionStorage.getItem("loginId") || null;
 }
 
 export default function Enrollments() {
-  const [enrollments, setEnrollments] = useState<Enrollment[]>(mockEnrollments);
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSemester, setFilterSemester] = useState<string>("all");
@@ -344,9 +60,9 @@ export default function Enrollments() {
 
   const gradeToPoints: { [key: string]: number } = {
     'A': 10, 'A-': 9,
-     'B': 8, 'B-': 7,
-     'C': 6, 'C-': 5,
-    'D': 4, 'E' : 0,
+    'B': 8, 'B-': 7,
+    'C': 6, 'C-': 5,
+    'D': 4, 'E': 0,
     'F': 0
   };
 
@@ -359,6 +75,21 @@ export default function Enrollments() {
       return parseFloat(lastNum) || 0;
     }
     return 0;
+  };
+
+  // Parse semester from acad_session format (e.g., "2023-I" -> {year: 2023, semester: "Spring"})
+  const parseSemester = (acadSession: string): { year: number; semester: string } => {
+    const [yearStr, semNum] = acadSession.split('-');
+    const year = parseInt(yearStr);
+    const semesterMap: { [key: string]: string } = {
+      'I': 'Spring',
+      'II': 'Summer',
+      'III': 'Fall'
+    };
+    return {
+      year,
+      semester: semesterMap[semNum] || 'Spring'
+    };
   };
 
   // Group enrollments by courseType
@@ -400,78 +131,64 @@ export default function Enrollments() {
     ));
   };
 
-  // useEffect(() => {
-  //   async function fetchEnrollments() {
-  //     const studentId = getStudentId();
-  //     if (!studentId) {
-  //       setEnrollments(mockEnrollments);
-  //       return;
-  //     }
+  useEffect(() => {
+    async function fetchEnrollments() {
+      const studentId = getStudentId();
+      if (!studentId) {
+        setError("No student ID found. Please log in.");
+        setLoading(false);
+        return;
+      }
 
-  //     try {
-  //       const res = await fetch(`/api/enrollments?studentId=${studentId}`);
-  //       const data = await res.json();
-  //       console.log("API DATA:", data);
-  //       setEnrollments(Array.isArray(data) ? data : mockEnrollments);
-  //     } catch (err) {
-  //       console.error("Failed to load enrollments", err);
-  //       setEnrollments(mockEnrollments);
-  //     }
-  //   }
-
-  //   fetchEnrollments();
-
-  //   // Load any enrollments added from Courses component
-  //   const storedEnrollments = localStorage.getItem("enrollments");
-  //   if (storedEnrollments) {
-  //     try {
-  //       const parsedEnrollments = JSON.parse(storedEnrollments);
-  //       setEnrollments(prev => {
-  //         const existing = prev.filter(e => !parsedEnrollments.find((p: Enrollment) => p.id === e.id));
-  //         return [...existing, ...parsedEnrollments];
-  //       });
-  //     } catch (err) {
-  //       console.error("Failed to parse stored enrollments", err);
-  //     }
-  //   }
-
-  //   // Listen for enrollment events from Courses component
-  //   const handleEnrollmentAdded = (event: Event) => {
-  //     const customEvent = event as CustomEvent;
-  //     setEnrollments(prev => [...prev, customEvent.detail]);
-  //   };
-
-  //   window.addEventListener('enrollmentAdded', handleEnrollmentAdded);
-
-  //   return () => {
-  //     window.removeEventListener('enrollmentAdded', handleEnrollmentAdded);
-  //   };
-  // }, []);
-
-   useEffect(() => {
-    // Load any enrollments added from Courses component first
-    const storedEnrollments = localStorage.getItem("enrollments");
-    if (storedEnrollments) {
       try {
-        const parsedEnrollments = JSON.parse(storedEnrollments);
-        setEnrollments(prev => {
-          const existing = prev.filter(e => !parsedEnrollments.find((p: Enrollment) => p.id === e.id));
-          return [...existing, ...parsedEnrollments];
+        setLoading(true);
+        const res = await fetch(`/api/enrollments?studentId=${studentId}`);
+        
+        if (!res.ok) {
+          throw new Error(`Failed to fetch enrollments: ${res.statusText}`);
+        }
+        
+        const data = await res.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        // Transform API data to match our Enrollment interface
+        const transformedData: Enrollment[] = data.map((item: any) => {
+          const { year, semester } = parseSemester(item.semester);
+          return {
+            id: item.id.toString(),
+            studentId: item.studentId,
+            studentName: item.studentName,
+            courseCode: item.courseCode,
+            courseName: item.courseName,
+            semester,
+            year,
+            enrollmentDate: item.enrollmentDate,
+            status: item.status || 'Active',
+            grade: item.grade,
+            courseType: 'Credit', // Default to Credit, update based on your DB schema if available
+            credits: extractCredits(item.courseName)
+          };
         });
-      } catch (err) {
-        console.error("Failed to parse stored enrollments", err);
+
+        setEnrollments(transformedData);
+        setError(null);
+      } catch (err: any) {
+        console.error("Failed to load enrollments", err);
+        setError(err.message || "Failed to load enrollments");
+      } finally {
+        setLoading(false);
       }
     }
+
+    fetchEnrollments();
 
     // Listen for enrollment events from Courses component
     const handleEnrollmentAdded = (event: Event) => {
       const customEvent = event as CustomEvent;
-      setEnrollments(prev => {
-        const updated = [...prev, customEvent.detail];
-        // Persist to localStorage
-        localStorage.setItem("enrollments", JSON.stringify(updated));
-        return updated;
-      });
+      setEnrollments(prev => [...prev, customEvent.detail]);
     };
 
     window.addEventListener('enrollmentAdded', handleEnrollmentAdded);
@@ -480,7 +197,7 @@ export default function Enrollments() {
       window.removeEventListener('enrollmentAdded', handleEnrollmentAdded);
     };
   }, []);
-  
+
   const handleSave = () => {
     const newEnrollment: Enrollment = {
       id: Date.now().toString(),
@@ -501,6 +218,39 @@ export default function Enrollments() {
   };
 
   const groupedByCourseType = groupByCourseType();
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-slate-50">
+        <div className="text-center">
+          <Loader2 className="size-12 animate-spin text-indigo-600 mx-auto mb-4" />
+          <p className="text-slate-600 text-lg">Loading your academic records...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-slate-50">
+        <Card className="p-8 max-w-md">
+          <div className="text-center">
+            <div className="bg-red-100 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
+              <span className="text-red-600 text-2xl">⚠️</span>
+            </div>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Error Loading Data</h2>
+            <p className="text-slate-600 mb-4">{error}</p>
+            <Button 
+              onClick={() => window.location.reload()} 
+              className="bg-indigo-600 hover:bg-indigo-700"
+            >
+              Retry
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 bg-slate-50 p-6">
@@ -551,6 +301,15 @@ export default function Enrollments() {
           </Select>
         </div>
       </div>
+
+      {/* Empty State */}
+      {enrollments.length === 0 && (
+        <Card className="p-12 text-center">
+          <GraduationCap className="size-16 text-slate-300 mx-auto mb-4" />
+          <h3 className="text-xl font-semibold text-slate-900 mb-2">No Enrollments Found</h3>
+          <p className="text-slate-600">You don't have any course enrollments yet.</p>
+        </Card>
+      )}
 
       {/* Course Type Groups */}
       {Object.entries(groupedByCourseType).map(([courseType, semesterData]) => {

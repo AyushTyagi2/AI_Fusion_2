@@ -28,6 +28,7 @@ export function Login({ onLogin }: LoginProps) {
       headers: {"Content-Type": "application/json"},
       body:JSON.stringify({loginId, password}),
     })
+    sessionStorage.setItem("loginId", loginId.split('@')[0]);
 
     if(!res.ok){
       setError("Invalid Credentials!!");
