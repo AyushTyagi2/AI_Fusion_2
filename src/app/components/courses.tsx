@@ -41,23 +41,22 @@ interface Course {
   description: string | null;
 }
 
-function getUuidFromJwt(): string | null {
+function getStudentId() {
   if (typeof window === "undefined") return null;
-
-  const token = localStorage.getItem("token");
-  if (!token) return null;
-
-  try {
-    const payload = token.split(".")[1];
-    const decoded = JSON.parse(atob(payload));
-    return decoded.uuid ?? null;
-  } catch (err) {
-    console.error("Invalid JWT", err);
-    return null;
-  }
+  return sessionStorage.getItem("studentId") || "2023-CS-001";
 }
 
-export function Courses() {
+function getCurrentSemester() {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  
+  if (month >= 1 && month <= 5) return { semester: "Spring", year };
+  if (month >= 6 && month <= 7) return { semester: "Summer", year };
+  return { semester: "Fall", year };
+}
+
+export default function Courses() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
@@ -71,22 +70,64 @@ export function Courses() {
     enrollmentType: string
   ) => {
     try {
+      const studentId = getStudentId();
+      const { semester, year } = getCurrentSemester();
+      
+      // Map enrollment types to categories
+      const categoryMap: { [key: string]: string } = {
+        "credit": "Credit",
+        "credit-minor": "Credit for Minor",
+        "credit-concentration": "Credit for Concentration",
+        "audit": "Audit"
+      };
+
+      const enrollmentData = {
+        studentId,
+        studentName: "John Doe", // You should get this from auth/session
+        courseCode: course.code,
+        courseName: course.name,
+        semester,
+        year,
+        enrollmentDate: new Date().toISOString().split("T")[0],
+        status: "Active",
+        courseType: categoryMap[enrollmentType] || "Credit",
+        credits: course.credits
+      };
+
+      // Store in localStorage to be picked up by Enrollments component
+      const existingEnrollments = JSON.parse(
+        localStorage.getItem("enrollments") || "[]"
+      );
+      
+      const newEnrollment = {
+        id: Date.now().toString(),
+        ...enrollmentData
+      };
+      
+      existingEnrollments.push(newEnrollment);
+      localStorage.setItem("enrollments", JSON.stringify(existingEnrollments));
+
+      // Trigger custom event so Enrollments component can update
+      window.dispatchEvent(new CustomEvent("enrollmentAdded", { 
+        detail: newEnrollment 
+      }));
+
+      // Also try API call
       const res = await fetch("/api/enroll", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          courseCode: course.code
+          courseCode: course.code,
+          enrollmentType
         }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || "Enrollment failed");
+      if (res.ok) {
+        const data = await res.json();
+        console.log("Enrollment:", data);
       }
 
-      alert("Enrollment successful ✅");
-      console.log("Enrollment:", data);
+      alert(`Enrollment successful ✅\nCourse: ${course.code}\nType: ${categoryMap[enrollmentType]}`);
     } catch (err: any) {
       alert(err.message);
       console.error(err);
@@ -97,7 +138,7 @@ export function Courses() {
     const matchesSearch =
       course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       course.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.department.toLowerCase().includes(searchTerm.toLowerCase());
+      (course.department && course.department.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesType = filterType === "all" || course.type === filterType;
     const matchesSemester =
       filterSemester === "all" || course.semester === filterSemester;
@@ -116,7 +157,7 @@ export function Courses() {
     setDialogOpen(true);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = (id: number) => {
     if (confirm("Are you sure you want to delete this course?")) {
       setCourses(courses.filter((c) => c.id !== id));
     }
@@ -422,7 +463,7 @@ export function Courses() {
               <div className="space-y-2">
                 <Label htmlFor="semester">Semester</Label>
                 <Select
-                  value={formData.semester}
+                  value={formData.semester || undefined}
                   onValueChange={(value) =>
                     setFormData({ ...formData, semester: value })
                   }
@@ -446,21 +487,6 @@ export function Courses() {
                     setFormData({ ...formData, department: e.target.value })
                   }
                   placeholder="e.g., Computer Science"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="minAttendance">Minimum Attendance (%)</Label>
-                <Input
-                  id="minAttendance"
-                  type="number"
-                  value={formData.minAttendance || ""}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      minAttendance: parseInt(e.target.value) || 75,
-                    })
-                  }
-                  placeholder="e.g., 75"
                 />
               </div>
               <div className="md:col-span-2 space-y-2">

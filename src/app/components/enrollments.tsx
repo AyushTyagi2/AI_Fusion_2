@@ -35,7 +35,7 @@ interface Enrollment {
   courseCode: string;
   courseName: string;
   semester: string;
-  year: number;
+  year: number; 
   enrollmentDate: string;
   status: string;
   grade?: string;
@@ -329,18 +329,18 @@ const mockEnrollments: Enrollment[] = [
   }
 ];
 
-export function Enrollments() {
+function getStudentId() {
+  if (typeof window === "undefined") return null;
+  return sessionStorage.getItem("studentId") || "2023-CS-001";
+}
+
+export default function Enrollments() {
   const [enrollments, setEnrollments] = useState<Enrollment[]>(mockEnrollments);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterSemester, setFilterSemester] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<Enrollment>>({});
-
-  const getStudentId = () => {
-    if (typeof window === "undefined") return null;
-    return sessionStorage.getItem("studentId");
-  };
 
   const gradeToPoints: { [key: string]: number } = {
     'A': 10, 'A-': 9,
@@ -356,46 +356,29 @@ export function Enrollments() {
     if (match) {
       const numbers = match[0].replace(/[()]/g, '').split('-');
       const lastNum = numbers[numbers.length - 1];
-      // Handle fractional credits like 4.5
       return parseFloat(lastNum) || 0;
     }
     return 0;
   };
 
-  const calculateGPA = (enrollmentList: Enrollment[]) => {
-    let totalPoints = 0;
-    let totalCredits = 0;
-
-    enrollmentList.forEach(enrollment => {
-      if (enrollment.grade && enrollment.status === 'Completed') {
-        const credits = extractCredits(enrollment.courseName);
-        const points = gradeToPoints[enrollment.grade] || 0;
-        totalPoints += points * credits;
-        totalCredits += credits;
-      }
-    });
-
-    return totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00';
-  };
-
-  const groupBySemester = () => {
-    const grouped: { [key: string]: Enrollment[] } = {};
+  // Group enrollments by courseType
+  const groupByCourseType = () => {
+    const grouped: { [key: string]: { [semKey: string]: Enrollment[] } } = {};
     
     enrollments.forEach(enrollment => {
+      const courseType = enrollment.courseType || "Credit";
       const semesterKey = `${enrollment.year}-${enrollment.semester}`;
-      if (!grouped[semesterKey]) {
-        grouped[semesterKey] = [];
+      
+      if (!grouped[courseType]) {
+        grouped[courseType] = {};
       }
-      grouped[semesterKey].push(enrollment);
+      if (!grouped[courseType][semesterKey]) {
+        grouped[courseType][semesterKey] = [];
+      }
+      grouped[courseType][semesterKey].push(enrollment);
     });
 
-    return Object.entries(grouped).sort((a, b) => {
-      const [yearA, semA] = a[0].split('-');
-      const [yearB, semB] = b[0].split('-');
-      if (yearA !== yearB) return parseInt(yearA) - parseInt(yearB);
-      const semOrder: { [key: string]: number } = { 'Spring': 1, 'Summer': 2, 'Fall': 3 };
-      return (semOrder[semA] || 0) - (semOrder[semB] || 0);
-    });
+    return grouped;
   };
 
   const filteredEnrollments = enrollments.filter((enrollment) => {
@@ -417,29 +400,87 @@ export function Enrollments() {
     ));
   };
 
-  useEffect(() => {
-    async function fetchEnrollments() {
-      const studentId = getStudentId();
-      if (!studentId) {
-        // Use mock data if no studentId
-        setEnrollments(mockEnrollments);
-        return;
-      }
+  // useEffect(() => {
+  //   async function fetchEnrollments() {
+  //     const studentId = getStudentId();
+  //     if (!studentId) {
+  //       setEnrollments(mockEnrollments);
+  //       return;
+  //     }
 
+  //     try {
+  //       const res = await fetch(`/api/enrollments?studentId=${studentId}`);
+  //       const data = await res.json();
+  //       console.log("API DATA:", data);
+  //       setEnrollments(Array.isArray(data) ? data : mockEnrollments);
+  //     } catch (err) {
+  //       console.error("Failed to load enrollments", err);
+  //       setEnrollments(mockEnrollments);
+  //     }
+  //   }
+
+  //   fetchEnrollments();
+
+  //   // Load any enrollments added from Courses component
+  //   const storedEnrollments = localStorage.getItem("enrollments");
+  //   if (storedEnrollments) {
+  //     try {
+  //       const parsedEnrollments = JSON.parse(storedEnrollments);
+  //       setEnrollments(prev => {
+  //         const existing = prev.filter(e => !parsedEnrollments.find((p: Enrollment) => p.id === e.id));
+  //         return [...existing, ...parsedEnrollments];
+  //       });
+  //     } catch (err) {
+  //       console.error("Failed to parse stored enrollments", err);
+  //     }
+  //   }
+
+  //   // Listen for enrollment events from Courses component
+  //   const handleEnrollmentAdded = (event: Event) => {
+  //     const customEvent = event as CustomEvent;
+  //     setEnrollments(prev => [...prev, customEvent.detail]);
+  //   };
+
+  //   window.addEventListener('enrollmentAdded', handleEnrollmentAdded);
+
+  //   return () => {
+  //     window.removeEventListener('enrollmentAdded', handleEnrollmentAdded);
+  //   };
+  // }, []);
+
+   useEffect(() => {
+    // Load any enrollments added from Courses component first
+    const storedEnrollments = localStorage.getItem("enrollments");
+    if (storedEnrollments) {
       try {
-        const res = await fetch(`/api/enrollments?studentId=${studentId}`);
-        const data = await res.json();
-        console.log("API DATA:", data);
-        setEnrollments(Array.isArray(data) ? data : mockEnrollments);
+        const parsedEnrollments = JSON.parse(storedEnrollments);
+        setEnrollments(prev => {
+          const existing = prev.filter(e => !parsedEnrollments.find((p: Enrollment) => p.id === e.id));
+          return [...existing, ...parsedEnrollments];
+        });
       } catch (err) {
-        console.error("Failed to load enrollments", err);
-        setEnrollments(mockEnrollments);
+        console.error("Failed to parse stored enrollments", err);
       }
     }
 
-    fetchEnrollments();
-  }, []);
+    // Listen for enrollment events from Courses component
+    const handleEnrollmentAdded = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      setEnrollments(prev => {
+        const updated = [...prev, customEvent.detail];
+        // Persist to localStorage
+        localStorage.setItem("enrollments", JSON.stringify(updated));
+        return updated;
+      });
+    };
 
+    window.addEventListener('enrollmentAdded', handleEnrollmentAdded);
+
+    return () => {
+      window.removeEventListener('enrollmentAdded', handleEnrollmentAdded);
+    };
+  }, []);
+  
   const handleSave = () => {
     const newEnrollment: Enrollment = {
       id: Date.now().toString(),
@@ -459,9 +500,7 @@ export function Enrollments() {
     setDialogOpen(false);
   };
 
-  const groupedSemesters = groupBySemester();
-  let cumulativeCredits = 0;
-  let cumulativePoints = 0;
+  const groupedByCourseType = groupByCourseType();
 
   return (
     <div className="space-y-6 bg-slate-50 p-6">
@@ -472,8 +511,8 @@ export function Enrollments() {
             <GraduationCap className="size-8 text-white" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold text-slate-900">Academics for Credit Courses</h1>
-            <p className="text-slate-600 mt-1">Academic Transcript</p>
+            <h1 className="text-3xl font-bold text-slate-900">Academics</h1>
+            <p className="text-slate-600 mt-1">Academic Transcript - All Course Types</p>
           </div>
         </div>
 
@@ -513,97 +552,118 @@ export function Enrollments() {
         </div>
       </div>
 
-      {/* Semester-wise Enrollment Tables */}
-      <div className="space-y-6">
-        {groupedSemesters.map(([semesterKey, semesterEnrollments], index) => {
-          const [year, semester] = semesterKey.split('-');
-          const semesterNum = semester === 'Spring' ? 'I' : semester === 'Summer' ? 'II' : 'III';
-          
-          const completedEnrollments = semesterEnrollments.filter(e => e.status === 'Completed');
-          const semesterCredits = completedEnrollments.reduce((sum, e) => sum + extractCredits(e.courseName), 0);
-          
-          let semesterPoints = 0;
-          completedEnrollments.forEach(e => {
-            if (e.grade) {
-              const credits = extractCredits(e.courseName);
-              semesterPoints += (gradeToPoints[e.grade] || 0) * credits;
-            }
-          });
-          
-          const sgpa = semesterCredits > 0 ? (semesterPoints / semesterCredits).toFixed(2) : '0.00';
-          
-          cumulativeCredits += semesterCredits;
-          cumulativePoints += semesterPoints;
-          const cgpa = cumulativeCredits > 0 ? (cumulativePoints / cumulativeCredits).toFixed(2) : '0.00';
+      {/* Course Type Groups */}
+      {Object.entries(groupedByCourseType).map(([courseType, semesterData]) => {
+        let cumulativeCredits = 0;
+        let cumulativePoints = 0;
 
-          return (
-            <Card key={semesterKey} className="border border-slate-300 shadow-sm overflow-hidden">
-              {/* Semester Header */}
-              <div className="bg-slate-900 text-white px-6 py-3 text-sm font-medium">
-                Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits registered: {semesterCredits} | Earned Credits: {semesterCredits} | Cumul. Earned Credits: {cumulativeCredits} | CGPA: {cgpa}
-              </div>
+        const sortedSemesters = Object.entries(semesterData).sort((a, b) => {
+          const [yearA, semA] = a[0].split('-');
+          const [yearB, semB] = b[0].split('-');
+          if (yearA !== yearB) return parseInt(yearA) - parseInt(yearB);
+          const semOrder: { [key: string]: number } = { 'Spring': 1, 'Summer': 2, 'Fall': 3 };
+          return (semOrder[semA] || 0) - (semOrder[semB] || 0);
+        });
 
-              {/* Table */}
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-slate-100 hover:bg-slate-100">
-                      <TableHead className="text-slate-900 font-semibold text-center w-12">#</TableHead>
-                      <TableHead className="text-slate-900 font-semibold">Course</TableHead>
-                      <TableHead className="text-slate-900 font-semibold text-center">Type</TableHead>
-                      <TableHead className="text-slate-900 font-semibold text-center">Status</TableHead>
-                      <TableHead className="text-slate-900 font-semibold text-center">Category</TableHead>
-                      <TableHead className="text-slate-900 font-semibold text-center">Grade</TableHead>
-                      <TableHead className="text-slate-900 font-semibold text-center">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {semesterEnrollments.map((enrollment, idx) => (
-                      <TableRow 
-                        key={enrollment.id} 
-                        className={idx % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50 hover:bg-slate-100'}
-                      >
-                        <TableCell className="text-center font-medium text-slate-900">
-                          {idx + 1}
-                        </TableCell>
-                        <TableCell className="text-slate-900">
-                          <div className="font-medium">{enrollment.courseCode} - {enrollment.courseName}</div>
-                          <div className="text-xs text-slate-500">({enrollment.status})</div>
-                        </TableCell>
-                        <TableCell className="text-center text-slate-900">
-                          {enrollment.courseType || 'Credit'}
-                        </TableCell>
-                        <TableCell className="text-center text-slate-900">
-                          Enrolled
-                        </TableCell>
-                        <TableCell className="text-center text-slate-900 font-medium">
-                          {enrollment.courseCode?.substring(0, 2) || 'GR'}
-                        </TableCell>
-                        <TableCell className="text-center font-semibold text-slate-900">
-                          {enrollment.grade || '-'}
-                        </TableCell>
-                        <TableCell className="text-center">
-                          {enrollment.status === 'Active' && (
-                            <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
-                              <SelectTrigger className="w-28 h-8 text-xs border-slate-300">
-                                <SelectValue placeholder="Action" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="Drop">Drop</SelectItem>
-                                <SelectItem value="Withdraw">Withdraw</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+        return (
+          <div key={courseType} className="space-y-6">
+            {/* Course Type Header */}
+            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg p-4 shadow-lg">
+              <h2 className="text-2xl font-bold">{courseType}</h2>
+            </div>
+
+            {/* Semester Tables for this Course Type */}
+            {sortedSemesters.map(([semesterKey, semesterEnrollments]) => {
+              const [year, semester] = semesterKey.split('-');
+              const semesterNum = semester === 'Spring' ? 'I' : semester === 'Summer' ? 'II' : 'III';
+              
+              const completedEnrollments = semesterEnrollments.filter(e => e.status === 'Completed');
+              const semesterCredits = completedEnrollments.reduce((sum, e) => sum + extractCredits(e.courseName), 0);
+              
+              let semesterPoints = 0;
+              completedEnrollments.forEach(e => {
+                if (e.grade) {
+                  const credits = extractCredits(e.courseName);
+                  semesterPoints += (gradeToPoints[e.grade] || 0) * credits;
+                }
+              });
+              
+              const sgpa = semesterCredits > 0 ? (semesterPoints / semesterCredits).toFixed(2) : '0.00';
+              
+              cumulativeCredits += semesterCredits;
+              cumulativePoints += semesterPoints;
+              const cgpa = cumulativeCredits > 0 ? (cumulativePoints / cumulativeCredits).toFixed(2) : '0.00';
+
+              return (
+                <Card key={semesterKey} className="border border-slate-300 shadow-sm overflow-hidden">
+                  {/* Semester Header */}
+                  <div className="bg-slate-900 text-white px-6 py-3 text-sm font-medium">
+                    Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits registered: {semesterCredits} | Earned Credits: {semesterCredits} | Cumul. Earned Credits: {cumulativeCredits} | CGPA: {cgpa}
+                  </div>
+
+                  {/* Table */}
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader>
+                        <TableRow className="bg-slate-100 hover:bg-slate-100">
+                          <TableHead className="text-slate-900 font-semibold text-center w-12">#</TableHead>
+                          <TableHead className="text-slate-900 font-semibold">Course</TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">Type</TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">Status</TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">Category</TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">Grade</TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {semesterEnrollments.map((enrollment, idx) => (
+                          <TableRow 
+                            key={enrollment.id} 
+                            className={idx % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50 hover:bg-slate-100'}
+                          >
+                            <TableCell className="text-center font-medium text-slate-900">
+                              {idx + 1}
+                            </TableCell>
+                            <TableCell className="text-slate-900">
+                              <div className="font-medium">{enrollment.courseCode} - {enrollment.courseName}</div>
+                              <div className="text-xs text-slate-500">({enrollment.status})</div>
+                            </TableCell>
+                            <TableCell className="text-center text-slate-900">
+                              {enrollment.courseType || 'Credit'}
+                            </TableCell>
+                            <TableCell className="text-center text-slate-900">
+                              Enrolled
+                            </TableCell>
+                            <TableCell className="text-center text-slate-900 font-medium">
+                              {enrollment.courseCode?.substring(0, 2) || 'GR'}
+                            </TableCell>
+                            <TableCell className="text-center font-semibold text-slate-900">
+                              {enrollment.grade || '-'}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              {enrollment.status === 'Active' && (
+                                <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
+                                  <SelectTrigger className="w-28 h-8 text-xs border-slate-300">
+                                    <SelectValue placeholder="Action" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="Drop">Drop</SelectItem>
+                                    <SelectItem value="Withdraw">Withdraw</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+        );
+      })}
 
       {/* Add Enrollment Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -688,6 +748,25 @@ export function Enrollments() {
                 }
                 placeholder="2026"
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="courseType">Course Type</Label>
+              <Select
+                value={formData.courseType}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, courseType: value })
+                }
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Select type" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Credit">Credit</SelectItem>
+                  <SelectItem value="Credit for Minor">Credit for Minor</SelectItem>
+                  <SelectItem value="Credit for Concentration">Credit for Concentration</SelectItem>
+                  <SelectItem value="Audit">Audit</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
             <div className="space-y-2">
               <Label htmlFor="grade">Grade</Label>

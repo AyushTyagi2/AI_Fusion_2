@@ -2,12 +2,13 @@
 import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Student } from "../../components/student";
-import { Courses } from "../../components/courses";
+import  Courses  from "../../components/courses";
 import { Instructors } from "../../components/instructors";
-import { Enrollments } from "../../components/enrollments";
+import  Enrollments  from "../../components/enrollments";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 import TimetablePage from "../../components/timetable";
+import { Students } from "../../components/students";
 type Page =
   | "overview"
   | "courses" 
@@ -51,7 +52,7 @@ export default function App() {
       case "TimeTable":
         return <TimetablePage/>;
       default:
-        return <Overview />;
+        return <Students />;
     }
   };
 
