@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { Login } from "./components/login";
-
 export default function Page() {
   const router = useRouter();
 
