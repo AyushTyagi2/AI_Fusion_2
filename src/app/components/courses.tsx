@@ -42,6 +42,21 @@ interface Course {
 }
 
 
+function getUuidFromJwt(): string | null {
+  if (typeof window === "undefined") return null;
+
+  const token = localStorage.getItem("token");
+  if (!token) return null;
+
+  try {
+    const payload = token.split(".")[1];
+    const decoded = JSON.parse(atob(payload));
+    return decoded.uuid ?? null;
+  } catch (err) {
+    console.error("Invalid JWT", err);
+    return null;
+  }
+}
 
 export function Courses() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -52,6 +67,33 @@ export function Courses() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState<Partial<Course>>({});
   
+  const handleEnrollmentType = async (
+  course: Course,
+  enrollmentType: string
+) => {
+  try {
+    const res = await fetch("/api/enroll", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        courseCode: course.code
+      }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.error || "Enrollment failed");
+    }
+
+    alert("Enrollment successful ✅");
+    console.log("Enrollment:", data);
+  } catch (err: any) {
+    alert(err.message);
+    console.error(err);
+  }
+};
+
 
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
@@ -244,7 +286,7 @@ const handleSave = async () => {
                  
 <TableCell className="text-right">
   <div className="flex justify-end gap-2">
-    <Select onValueChange={(value) => handleEnrollmentType(course.id, value)}>
+    <Select onValueChange={(value) => handleEnrollmentType(course, value)}>
       <SelectTrigger className="w-[140px] h-8 text-sm  border-slate-300">
         <SelectValue placeholder="Enroll Type" className="bg-black" />
       </SelectTrigger>
