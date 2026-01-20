@@ -11,8 +11,8 @@ steps to do it:-
 8. we would have to create a docker container, that will be used to communicate with frontend via the APIs.
 9. create an email feature that whenever there's a new user created, he/she first resets password with a temporary password or otp based method.
 10. add google authentication based system to ease up the signIn functionality.
-11. replace the coursee which are appearing as rows with cards. same goes for instructor, and student's enrolled courses.
-12. add the logic for cgpa calculation.
+11. replace the coursee which are appearing as rows with cards. same goes for instructor, and student's enrolled courses.[ARYAN]
+12. add the logic for cgpa calculation.[ARYAN]
 13. create an attendance taking system(you can import the system given on the old repository).
 14. show the correct analytics on the analytics page.
 15. Time table generation system.

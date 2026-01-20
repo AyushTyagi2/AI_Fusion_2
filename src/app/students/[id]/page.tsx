@@ -7,12 +7,13 @@ import { Instructors } from "../../components/instructors";
 import { Enrollments } from "../../components/enrollments";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
-
+import TimetablePage from "../../components/timetable";
 type Page =
   | "overview"
   | "courses" 
   | "instructors"
   | "enrollments"
+  | "TimeTable"
   | "attendance"
   | "analytics";
 
@@ -47,6 +48,8 @@ export default function App() {
         return <Attendance />;
       case "analytics":
         return <Analytics />;
+      case "TimeTable":
+        return <TimetablePage/>;
       default:
         return <Overview />;
     }
