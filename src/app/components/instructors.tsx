@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -30,77 +30,23 @@ import { Plus, Search, Edit, Trash2, UserCircle, Mail, BookOpen, Calendar, Brief
 import { Badge } from "./ui/badge";
 
 interface Instructor {
-  id: string;
-  employeeId: string;
+  id: number;
+  employeeId: string;      // login_id
   name: string;
   email: string;
   department: string;
-  specialization: string;
-  coursesAssigned: number;
+  specialization: string;  // derived from degree
+  coursesAssigned: number; // computed / optional
   status: string;
   joinDate: string;
 }
 
-const mockInstructors: Instructor[] = [
-  {
-    id: "1",
-    employeeId: "EMP-CS-001",
-    name: "Dr. Robert Chen",
-    email: "robert.chen@university.edu",
-    department: "Computer Science",
-    specialization: "Algorithms & Theory",
-    coursesAssigned: 3,
-    status: "Active",
-    joinDate: "2018-08-15",
-  },
-  {
-    id: "2",
-    employeeId: "EMP-CS-012",
-    name: "Dr. Sarah Johnson",
-    email: "sarah.johnson@university.edu",
-    department: "Computer Science",
-    specialization: "Machine Learning",
-    coursesAssigned: 2,
-    status: "Active",
-    joinDate: "2020-01-10",
-  },
-  {
-    id: "3",
-    employeeId: "EMP-EE-005",
-    name: "Prof. Michael Davis",
-    email: "michael.davis@university.edu",
-    department: "Electronics Engineering",
-    specialization: "Digital Systems",
-    coursesAssigned: 4,
-    status: "Active",
-    joinDate: "2015-09-01",
-  },
-  {
-    id: "4",
-    employeeId: "EMP-CS-008",
-    name: "Dr. Emily White",
-    email: "emily.white@university.edu",
-    department: "Computer Science",
-    specialization: "Database Systems",
-    coursesAssigned: 2,
-    status: "Active",
-    joinDate: "2019-02-20",
-  },
-  {
-    id: "5",
-    employeeId: "EMP-CS-015",
-    name: "Dr. James Wilson",
-    email: "james.wilson@university.edu",
-    department: "Computer Science",
-    specialization: "Software Engineering",
-    coursesAssigned: 3,
-    status: "Active",
-    joinDate: "2021-08-01",
-  },
-];
+
 
 export function Instructors() {
-  const [instructors, setInstructors] = useState<Instructor[]>(mockInstructors);
+ const [instructors, setInstructors] = useState<Instructor[]>([]);
+const [loading, setLoading] = useState(true);
+
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDepartment, setFilterDepartment] = useState<string>("all");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -158,6 +104,45 @@ export function Instructors() {
     }
     setDialogOpen(false);
   };
+
+
+
+  useEffect(() => {
+  async function fetchInstructors() {
+    try {
+      const res = await fetch("/api/instructors", {
+        cache: "no-store",
+      });
+
+      if (!res.ok) throw new Error("Failed to fetch instructors");
+
+      const data = await res.json();
+
+      // Map backend → frontend shape
+      const mapped: Instructor[] = data.map((ins: any) => ({
+        id: ins.id,
+        employeeId: ins.login_id,
+        name: ins.name,
+        email: ins.email,
+        department: ins.department,
+        specialization: ins.degree || "—",
+        coursesAssigned: ins.courses_assigned ?? 0,
+        status: ins.is_locked ? "Inactive" : "Active",
+        joinDate: ins.year_of_entry
+          ? `${ins.year_of_entry}-01-01`
+          : new Date().toISOString().split("T")[0],
+      }));
+
+      setInstructors(mapped);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchInstructors();
+}, []);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);

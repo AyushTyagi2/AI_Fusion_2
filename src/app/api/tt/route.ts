@@ -1,93 +1,108 @@
-// app/api/timetable/route.ts
+// C:\Dev\dep26\src\app\api\tt\route.ts
+
 import { NextResponse } from "next/server";
+import { execFile } from "child_process";
 import path from "path";
 import fs from "fs";
-import { execFile } from "child_process";
 
-type JsonAny = any;
+export const runtime = "nodejs";
 
-const PYTHON_CMD = process.env.PYTHON_PATH || "python";
-const PY_SCRIPT =
-  process.env.PY_SCRIPT ||
-  path.resolve(process.cwd(), "python", "timetable.py"); // adjust to your repo layout
+// ---- CONFIG ----
+const PYTHON_PATH = "python3"; // try "python3" if this fails
+const PY_SCRIPT = path.resolve("C:/Dev/dep26/backend/timetable.py");
 
-if (!fs.existsSync(PY_SCRIPT)) {
-  // Note: during development you may want to throw to fail fast.
-  console.warn(`Python script not found at: ${PY_SCRIPT}. API will error if called.`);
-}
+// ---- HELPER ----
+function runPython(courses: string[]) {
+  return new Promise<any>((resolve, reject) => {
+    console.log("🟡 [PY] Command:");
+    console.log(
+      PYTHON_PATH,
+      PY_SCRIPT,
+      "--courses",
+      courses.join(",")
+    );
 
-function runPythonMatch(csvPath: string, courses: string[]): Promise<JsonAny> {
-  return new Promise((resolve, reject) => {
-    const coursesArg = courses.join(",");
     execFile(
-      PYTHON_CMD,
-      [PY_SCRIPT, "--csv", csvPath, "--courses", coursesArg],
+      PYTHON_PATH,
+      [
+        PY_SCRIPT,
+        "--courses",
+        courses.join(","),
+      ],
       { maxBuffer: 10 * 1024 * 1024 },
       (err, stdout, stderr) => {
-        if (err) {
-          return reject(new Error(`Python error: ${err.message}\nStderr: ${stderr}`));
+        console.log("🟢 [PY] stdout:");
+        console.log(stdout);
+
+        if (stderr) {
+          console.warn("🟠 [PY] stderr:");
+          console.warn(stderr);
         }
+
+        if (err) {
+          console.error("🔴 [PY] execFile error:");
+          console.error(err);
+          return reject(
+            new Error(`Python failed: ${err.message}`)
+          );
+        }
+
         try {
-          const parsed = JSON.parse(stdout);
-          resolve(parsed);
-        } catch (e) {
-          reject(new Error(`Failed to parse Python output as JSON: ${e}\nRaw output:\n${stdout}`));
+          resolve(JSON.parse(stdout));
+        } catch {
+          reject(
+            new Error(`Python output is not valid JSON:\n${stdout}`)
+          );
         }
       }
     );
   });
 }
 
-export const runtime = "nodejs"; // ensure Node runtime (not Edge)
-
-async function handleRequest(csv: string | null, courses: string[] | null) {
-  if (!courses || courses.length === 0) {
-    return NextResponse.json({ error: "Provide courses via query or POST body" }, { status: 400 });
-  }
-  if (!csv) {
-    return NextResponse.json({ error: "Provide csv path via query or POST body" }, { status: 400 });
-  }
-  // Ensure script exists
-  if (!fs.existsSync(PY_SCRIPT)) {
-    return NextResponse.json({ error: `Python script not found on server: ${PY_SCRIPT}` }, { status: 500 });
-  }
-  // Ensure csv exists (optional — if you allow URLs here, fetch separately instead)
-  if (!fs.existsSync(csv)) {
-    return NextResponse.json({ error: `CSV file not found on server: ${csv}` }, { status: 400 });
-  }
-
-  try {
-    const result = await runPythonMatch(csv, courses);
-    return NextResponse.json(result, { status: 200 });
-  } catch (err: any) {
-    console.error("runPythonMatch failed:", err);
-    return NextResponse.json({ error: err.message || String(err) }, { status: 500 });
-  }
-}
-
+// ---- API ----
 export async function GET(req: Request) {
-  const url = new URL(req.url);
-  const csv = url.searchParams.get("csv");
-  const coursesParam = url.searchParams.get("courses") || "";
-  const courses = coursesParam
-    .split(",")
+  console.log("🟣 [API] Incoming request:", req.url);
+
+  const { searchParams } = new URL(req.url);
+
+  const rawListA = searchParams.get("courses");
+  console.log("🟣 [API] Raw listA param:", rawListA);
+
+  const listA = rawListA
+    ?.split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  return handleRequest(csv, courses);
-}
 
-export async function POST(req: Request) {
+  console.log("🟣 [API] Parsed listA:", listA);
+
+  if (!listA?.length) {
+    console.warn("⚠️ [API] listA missing or empty");
+    return NextResponse.json(
+      { error: "Provide listA as query param" },
+      { status: 400 }
+    );
+  }
+
+  console.log("🟣 [API] Python script path:", PY_SCRIPT);
+
+  if (!fs.existsSync(PY_SCRIPT)) {
+    console.error("🔴 [API] Python script NOT FOUND");
+    return NextResponse.json(
+      { error: `Python script not found at ${PY_SCRIPT}` },
+      { status: 500 }
+    );
+  }
+
   try {
-    const body = await req.json();
-    const csv = typeof body?.csv === "string" ? body.csv : null;
-    let courses: string[] | null = null;
-    if (Array.isArray(body?.courses)) {
-      courses = body.courses.map(String);
-    } else if (typeof body?.courses === "string") {
-      courses = body.courses.split(",").map((s: string) => s.trim()).filter(Boolean);
-    }
-    return handleRequest(csv, courses);
-  } catch (e) {
-    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    const result = await runPython(listA);
+    console.log("🟢 [API] Python returned successfully");
+    return NextResponse.json(result);
+  } catch (err: any) {
+    console.error("🔴 [API] runPython failed:");
+    console.error(err);
+    return NextResponse.json(
+      { error: err.message },
+      { status: 500 }
+    );
   }
 }

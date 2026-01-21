@@ -41,6 +41,13 @@ CREATE TYPE enrollment_type AS ENUM (
     'AUDIT',    -- Audit (no credits)
     'CREDIT'    -- Credit transfer
 );
+--ALTER TYPE enrollment_type ADD VALUE IF NOT EXISTS 'INSAPPROVAL';
+--ALTER TYPE enrollment_type ADD VALUE IF NOT EXISTS 'FADVAPPROVAL';
+--ALTER TYPE enrollment_type ADD VALUE IF NOT EXISTS 'DROPPED';
+--ALTER TYPE enrollment_type ADD VALUE IF NOT EXISTS 'REJECTED'
+
+
+
 
 -- Enrollment status
 CREATE TYPE enrollment_status AS ENUM (

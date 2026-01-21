@@ -1,21 +1,17 @@
 "use client";
 import { useState } from "react";
-import { DashboardLayout } from "../../components/dashboard-layout";
+import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
-import { Programs } from "../../components/programs";
-import { Courses } from "../../components/courses";
+import  Courses  from "../../components/Instructor_courses";
 import { Students } from "../../components/students";
-import { Instructors } from "../../components/instructors";
-import { Enrollments } from "../../components/enrollments";
+import  Enrollments  from "../../components/instructors_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 
 type Page =
   | "overview"
-  | "programs"
   | "courses"
   | "students"
-  | "instructors"
   | "enrollments"
   | "attendance"
   | "analytics";
@@ -41,14 +37,12 @@ export default function App() {
     switch (currentPage) {
       case "overview":
         return <Overview />;
-      case "programs":
-        return <Programs />;
+    
       case "courses":
         return <Courses />;
       case "students":
         return <Students />;
-      case "instructors":
-        return <Instructors />;
+    
       case "enrollments":
         return <Enrollments />;
       case "attendance":

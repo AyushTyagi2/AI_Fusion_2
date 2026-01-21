@@ -150,72 +150,23 @@ export default function Courses() {
     setFormData({});
     setDialogOpen(true);
   };
+const loadCourses = async () => {
+  try {
+    const res = await fetch("/api/courses", { cache: "no-store" });
+    const data = await res.json();
+    setCourses(Array.isArray(data) ? data : []);
+  } catch (err) {
+    console.error("Failed to load courses", err);
+  }
+};
 
-  const handleEdit = (course: Course) => {
-    setEditingCourse(course);
-    setFormData(course);
-    setDialogOpen(true);
-  };
+useEffect(() => {
+  loadCourses();
+}, []);
 
-  const handleDelete = (id: number) => {
-    if (confirm("Are you sure you want to delete this course?")) {
-      setCourses(courses.filter((c) => c.id !== id));
-    }
-  };
 
-  useEffect(() => {
-    async function fetchCourses() {
-      try {
-        const res = await fetch("/api/courses");
-        const data = await res.json();
-        console.log("API data:", data);
-        setCourses(data);
-      } catch (err) {
-        console.error("Failed to load courses", err);
-      }
-    }
+  
 
-    fetchCourses();
-  }, []);
-
-  const handleSave = async () => {
-    try {
-      if (editingCourse) {
-        alert("Edit coming next");
-        return;
-      }
-
-      const payload = {
-        code: formData.code,
-        name: formData.name,
-        credits: formData.credits,
-        department: formData.department,
-        semester: formData.semester,
-        description: formData.description,
-      };
-
-      const res = await fetch("/api/create_course", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Failed to create course");
-      }
-
-      const refresh = await fetch("/api/courses");
-      const data = await refresh.json();
-      setCourses(Array.isArray(data) ? data : []);
-
-      setDialogOpen(false);
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-green-50 p-6">
@@ -231,13 +182,7 @@ export default function Courses() {
               <p className="text-slate-600 mt-1">Manage course catalog and offerings</p>
             </div>
           </div>
-          <Button 
-            onClick={handleAdd} 
-            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-200 px-6"
-          >
-            <Plus className="size-5 mr-2" />
-            Add Course
-          </Button>
+          
         </div>
 
         {/* Search and Filters */}
@@ -353,11 +298,11 @@ export default function Courses() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 pt-4 border-t border-slate-100">
-                  <Select onValueChange={(value) => handleEnrollmentType(course, value)}>
-                    <SelectTrigger className="flex-1 h-10 border-slate-200 hover:border-green-500 transition-colors">
-                      <SelectValue placeholder="Enroll" />
+                  <Select onValueChange={(value) => handleEnrollmentType(course, value)} >
+                    <SelectTrigger className="flex-1 h-10 bg-black border-slate-200 hover:border-green-500 transition-colors">
+                      <SelectValue placeholder="Enroll" className="bg-black"/>
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-black">
                       <SelectItem value="credit">Credit</SelectItem>
                       <SelectItem value="credit-minor">Credit + Minor</SelectItem>
                       <SelectItem value="credit-concentration">Credit + Concentration</SelectItem>
@@ -365,23 +310,7 @@ export default function Courses() {
                     </SelectContent>
                   </Select>
                   
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleEdit(course)}
-                    className="hover:bg-blue-50 hover:text-blue-600 h-10 w-10 p-0 transition-colors"
-                  >
-                    <Edit className="size-4" />
-                  </Button>
                   
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleDelete(course.id)}
-                    className="hover:bg-red-50 hover:text-red-600 h-10 w-10 p-0 transition-colors"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
                 </div>
               </div>
             </Card>
@@ -398,120 +327,8 @@ export default function Courses() {
         )}
 
         {/* Add/Edit Dialog */}
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-2xl">
-                {editingCourse ? "Edit Course" : "Add New Course"}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="code">Course Code</Label>
-                <Input
-                  id="code"
-                  value={formData.code || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, code: e.target.value })
-                  }
-                  placeholder="e.g., CS101"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="name">Course Name</Label>
-                <Input
-                  id="name"
-                  value={formData.name || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder="e.g., Introduction to Programming"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="credits">Credits</Label>
-                <Input
-                  id="credits"
-                  type="number"
-                  value={formData.credits || ""}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      credits: parseInt(e.target.value) || 0,
-                    })
-                  }
-                  placeholder="e.g., 4"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="type">Course Type</Label>
-                <Select
-                  value={formData.type}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, type: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Mandatory">Mandatory</SelectItem>
-                    <SelectItem value="Elective">Elective</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="semester">Semester</Label>
-                <Select
-                  value={formData.semester || undefined}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, semester: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select semester" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Fall">Fall</SelectItem>
-                    <SelectItem value="Spring">Spring</SelectItem>
-                    <SelectItem value="Summer">Summer</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="department">Department</Label>
-                <Input
-                  id="department"
-                  value={formData.department || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, department: e.target.value })
-                  }
-                  placeholder="e.g., Computer Science"
-                />
-              </div>
-              <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  placeholder="Course description..."
-                  rows={3}
-                />
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">
-                {editingCourse ? "Update" : "Create"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        
+        
       </div>
     </div>
   );

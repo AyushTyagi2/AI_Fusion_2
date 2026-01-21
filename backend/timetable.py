@@ -265,7 +265,7 @@ def parse_courses_arg(courses_arg: str | None, courses_file: str | None) -> List
 
 def main():
     parser = argparse.ArgumentParser(description="Match course codes in the provided timetable CSV.")
-    parser.add_argument("--csv", "-c", required=True, help="Path to the timetable CSV.")
+    #parser.add_argument("--csv", "-c", required=True, help="Path to the timetable CSV.")
     parser.add_argument("--courses", "-C", default="", help="Comma-or-space-separated course codes (e.g. PH101,MA102).")
     parser.add_argument("--courses-file", "-F", default="", help="Path to newline-separated file of course codes.")
     parser.add_argument("--out", "-o", default="", help="If provided, write JSON output to this path; otherwise print to stdout.")
@@ -279,8 +279,8 @@ def main():
     include_days = None
     if args.include_days:
         include_days = [d.strip() for d in args.include_days.split(",") if d.strip()]
-
-    result = match_courses_from_csv(args.csv, courses, include_days)
+    csv_path = r"C:\Dev\dep26\tmp\timetable.csv"
+    result = match_courses_from_csv(csv_path, courses, include_days)
     json_text = json.dumps(result, indent=2, ensure_ascii=False)
 
     if args.out:

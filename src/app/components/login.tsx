@@ -11,31 +11,64 @@ interface LoginProps {
     uniqueId: string;
   }) => void;
 }
+export function normalizeLoginId(loginId: string): string {
+  return loginId.split("@")[0].toLowerCase();
+}
+
+export function isStudentLoginId(loginId: string): boolean {
+  return /^[0-9]{4}[a-z]{2,4}[0-9]{3,4}$/i.test(loginId);
+}
+
+export function isFacultyAdvisorLoginId(loginId: string): boolean {
+  return /^advisor[0-9]+$/i.test(loginId);
+}
+
+export function isInstructorLoginId(loginId: string): boolean {
+  return /^ins[0-9]{3}$/i.test(loginId);
+}
+
+
 
 export function Login({ onLogin }: LoginProps) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const[error, setError] = useState("");
   const router = useRouter();
-  async function handlemailogin(e:React.FormEvent) {
-    e.preventDefault();
+  async function handlemailogin(e: React.FormEvent) {
+  e.preventDefault();
+  setError("");
 
-    setError("");
+  const normalizedLoginId = normalizeLoginId(loginId);
 
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ loginId: loginId, password }),
+  });
 
-    const res = await fetch("/api/auth/login", {
-      method:"POST",
-      headers: {"Content-Type": "application/json"},
-      body:JSON.stringify({loginId, password}),
-    })
-    sessionStorage.setItem("loginId", loginId.split('@')[0]);
-
-    if(!res.ok){
-      setError("Invalid Credentials!!");
-    }
-    const me = await fetch("/api/me").then(r => r.json());
-    router.push(`/students/${me.uuid}`);
+  if (!res.ok) {
+    setError("Invalid credentials!");
+    return;
   }
+
+  sessionStorage.setItem("loginId", normalizedLoginId);
+
+  const me = await fetch("/api/me").then((r) => r.json());
+
+  if (isStudentLoginId(normalizedLoginId)) {
+    router.push(`/students/${me.uuid}`);
+    sessionStorage.setItem("loginId", normalizedLoginId.toUpperCase());
+  } else if (isFacultyAdvisorLoginId(normalizedLoginId)) {
+    router.push(`/faculty_advisor/${me.uuid}`);
+  } else if (isInstructorLoginId(normalizedLoginId)) {
+    router.push(`/instructor/${me.uuid}`);
+    sessionStorage.setItem("loginId", normalizedLoginId.toUpperCase());
+  } else {
+    setError("Unknown user role");
+  }
+}
+
+  
 
 
 

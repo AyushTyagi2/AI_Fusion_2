@@ -1,4 +1,5 @@
 // timetable.tsx
+"use client";
 import React, { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
 
@@ -35,49 +36,53 @@ const TimetablePage = () => {
   });
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  
+useEffect(() => {
+  const courses = ["CS202", "CS204", "CS304"]; // dynamic later if needed
+  const q = `courses=${encodeURIComponent(courses.join(","))}`;
 
-  useEffect(() => {
-    const csvPath = "/absolute/or/relative/path/to/timetable.csv"; // change to actual CSV path accessible by your API
-    const courses = ["CS202", "CS204", "CS304"]; // placeholder; or build dynamically
-    const q = `csv=${encodeURIComponent(csvPath)}&courses=${encodeURIComponent(courses.join(","))}`;
+  setLoading(true);
 
-    setLoading(true);
-    fetch(`/api/timetable?${q}`)
-      .then(async (r) => {
-        if (!r.ok) throw new Error("Failed to fetch timetable: " + r.statusText);
-        return r.json();
-      })
-      .then((data) => {
-        // data is expected like { "Monday": {"08:00 - 08:50": "CS202", ...}, ...}
-        const newGrid: TimetableGrid = {};
-        for (const d of days) {
-          newGrid[d.toLowerCase()] = {};
-          for (const ts of timeSlots) newGrid[d.toLowerCase()][ts] = "";
-        }
-        for (const dayKey of Object.keys(data)) {
-          const dayNorm = dayKey.toLowerCase();
-          if (!(dayNorm in newGrid)) continue;
-          const times = data[dayKey];
-          for (const pythonTime of Object.keys(times)) {
-            const subject = times[pythonTime];
-            if (!subject) continue;
-            const slot = pythonTimeToSlot(pythonTime);
-            if (!slot) continue;
-            // only set if the slot exists in our UI mapping
-            if (slot in newGrid[dayNorm]) {
-              newGrid[dayNorm][slot] = subject;
-            }
+  fetch(`/api/tt?${q}`)
+    .then(async (r) => {
+      if (!r.ok) throw new Error("Failed to fetch timetable: " + r.statusText);
+      return r.json();
+    })
+    .then((data) => {
+      const newGrid: TimetableGrid = {};
+
+      for (const d of days) {
+        newGrid[d.toLowerCase()] = {};
+        for (const ts of timeSlots) newGrid[d.toLowerCase()][ts] = "";
+      }
+
+      // Expected Python response:
+      // { "Monday": { "08:00 - 08:50": "CS202", ... }, ... }
+      for (const dayKey of Object.keys(data)) {
+        const dayNorm = dayKey.toLowerCase();
+        if (!(dayNorm in newGrid)) continue;
+
+        const times = data[dayKey];
+        for (const pythonTime of Object.keys(times)) {
+          const subject = times[pythonTime];
+          if (!subject) continue;
+
+          const slot = pythonTimeToSlot(pythonTime);
+          if (slot && slot in newGrid[dayNorm]) {
+            newGrid[dayNorm][slot] = subject;
           }
         }
-        setTimetableData(newGrid);
-        setErr(null);
-      })
-      .catch((e) => {
-        console.error(e);
-        setErr(e.message);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+      }
+
+      setTimetableData(newGrid);
+      setErr(null);
+    })
+    .catch((e) => {
+      console.error(e);
+      setErr(e.message);
+    })
+    .finally(() => setLoading(false));
+}, []);
 
   const getCardColor = (subject: string | undefined) => {
     if (!subject) return "bg-gray-50 border-gray-200";

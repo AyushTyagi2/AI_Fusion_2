@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
-import { Courses } from "../../components/courses";
+import { Courses } from "../../components/Instructor_courses";
 import { Instructors } from "../../components/instructors";
 import { Enrollments } from "../../components/enrollments";
 import { Attendance } from "../../components/attendance";

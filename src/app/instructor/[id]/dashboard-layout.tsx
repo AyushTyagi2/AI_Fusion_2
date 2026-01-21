@@ -1,6 +1,7 @@
 
 "use client";
 import { ReactNode, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   GraduationCap,
   BookOpen,
@@ -20,28 +21,36 @@ interface DashboardLayoutProps {
   children: ReactNode;
   currentPage: string;
   onNavigate: (page: string) => void;
-  onLogout: () => void;
 }
 
 const navItems = [
   { id: "overview", label: "Overview", icon: Home },
-  { id: "programs", label: "Programs", icon: GraduationCap },
+ 
   { id: "courses", label: "Courses", icon: BookOpen },
   { id: "students", label: "Students", icon: Users },
-  { id: "instructors", label: "Instructors", icon: UserCircle },
+  
   { id: "enrollments", label: "Enrollments", icon: ClipboardList },
   { id: "attendance", label: "Attendance", icon: CheckSquare },
   { id: "analytics", label: "Analytics", icon: BarChart3 },
 ];
 
+
 export function DashboardLayout({
   children,
   currentPage,
-  onNavigate,
-  onLogout,
+  onNavigate
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  
 
+  const router = useRouter();
+  async function onLogout(){
+    await fetch("/api/auth/logout", {
+      method:"POST",
+      credentials:"include"
+    });
+    router.push("/");
+  }
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
