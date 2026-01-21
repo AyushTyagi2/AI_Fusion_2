@@ -234,17 +234,24 @@ export default function Enrollments() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
               <Input
-                placeholder="Search students or courses..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 border-slate-300"
+                  placeholder="Search students or courses..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="
+                  pl-10 
+                  border-black 
+                  text-black 
+                  placeholder:text-black 
+                  focus-visible:ring-0 
+                  focus-visible:ring-offset-0
+                "
               />
             </div>
             <Select value={filterStatus} onValueChange={setFilterStatus}>
-              <SelectTrigger className="border-slate-300">
+              <SelectTrigger className="h-11 border-black text-black data-[placeholder]:text-black">
                 <SelectValue placeholder="Filter by Status" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-white text-slate-900">
                 <SelectItem value="all">All Status</SelectItem>
                 <SelectItem value="INSAPPROVAL">Pending Approval</SelectItem>
                 <SelectItem value="APPROVED">Approved</SelectItem>

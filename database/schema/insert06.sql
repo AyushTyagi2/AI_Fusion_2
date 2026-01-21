@@ -4,6 +4,9 @@ INSERT INTO courses (
     prerequisites, objectives,
     created_by
 )
+
+
+
 SELECT
     'CS210',
     'Compiler Design',
@@ -18,6 +21,11 @@ SELECT
     'seed_script'
 FROM users u
 WHERE u.login_id = 'advisor1';
+
+
+UPDATE courses
+SET ltp = '3-1-0-5-3'
+WHERE code = 'CS210';
 
 INSERT INTO course_instructors (
     offering_id,

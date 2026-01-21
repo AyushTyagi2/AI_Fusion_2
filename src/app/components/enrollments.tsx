@@ -41,6 +41,7 @@ interface Enrollment {
   grade?: string;
   credits?: number;
   courseType?: string;
+  ltp?: string;
 }
 
 function getStudentId() {
@@ -67,23 +68,23 @@ export default function Enrollments() {
   };
 
   // Extract credits from course name format like (3-1-0-5-3)
-  const extractCredits = (courseName: string): number => {
-    const match = courseName.match(/\([\d\/-]+\)$/);
-    if (match) {
-      const numbers = match[0].replace(/[()]/g, '').split('-');
-      const lastNum = numbers[numbers.length - 1];
-      return parseFloat(lastNum) || 0;
+  const extractCredits= (ltp: string): number => {
+    if (!ltp) return 0;
+    const parts = ltp.split('-');
+    // Credits is the last number in the LTP format
+    if (parts.length >= 5) {
+      return parseFloat(parts[4]) || 0;
     }
     return 0;
   };
 
-  // Parse semester from acad_session format (e.g., "2023-I" -> {year: 2023, semester: "Spring"})
+
   const parseSemester = (acadSession: string): { year: number; semester: string } => {
     const [yearStr, semNum] = acadSession.split('-');
     const year = parseInt(yearStr);
     const semesterMap: { [key: string]: string } = {
       'I': 'Spring',
-      'II': 'Summer',
+      'S': 'Summer',
       'III': 'Fall'
     };
     return {
@@ -168,8 +169,8 @@ export default function Enrollments() {
             enrollmentDate: item.enrollmentDate,
             status: item.status || 'Active',
             grade: item.grade,
-            courseType: 'Credit', // Default to Credit, update based on your DB schema if available
-            credits: extractCredits(item.courseName)
+            courseType: 'Credit', 
+            credits: extractCredits(item.ltp)            
           };
         });
 
@@ -212,6 +213,7 @@ export default function Enrollments() {
       status: formData.status || "Active",
       grade: formData.grade,
       courseType: formData.courseType || "Credit",
+      credits: formData.credits || 0,
     };
     setEnrollments([...enrollments, newEnrollment]);
     setDialogOpen(false);
@@ -266,33 +268,42 @@ export default function Enrollments() {
           </div>
         </div>
 
-        {/* Search and Filters */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
-            <Input
-              placeholder="Search courses..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 border-slate-300"
-            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-black" />
+           <Input
+            placeholder="Search courses..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="
+            pl-10 
+          border-black 
+          text-black 
+          placeholder:text-black 
+            focus-visible:ring-0 
+            focus-visible:ring-offset-0
+            "
+          />
+
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
-            <SelectTrigger className="border-slate-300">
-              <SelectValue placeholder="Filter by Status" />
+            <SelectTrigger className="border-black text-black data-[placeholder]:text-black">
+            <SelectValue placeholder="All Status" />
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="Active">Active</SelectItem>
-              <SelectItem value="Completed">Completed</SelectItem>
-              <SelectItem value="Dropped">Dropped</SelectItem>
-            </SelectContent>
+
+           <SelectContent className="bg-black text-white">
+             <SelectItem value="all">All Status</SelectItem>
+             <SelectItem value="Active">Active</SelectItem>
+             <SelectItem value="Completed">Completed</SelectItem>
+             <SelectItem value="Dropped">Dropped</SelectItem>
+           </SelectContent>
           </Select>
+
           <Select value={filterSemester} onValueChange={setFilterSemester}>
-            <SelectTrigger className="border-slate-300">
-              <SelectValue placeholder="Filter by Semester" />
+            <SelectTrigger className="border-black text-black data-[placeholder]:text-black">
+              <SelectValue placeholder="All Semesters" />
             </SelectTrigger>
-            <SelectContent>
+            <SelectContent className="bg-black text-white">
               <SelectItem value="all">All Semesters</SelectItem>
               <SelectItem value="Spring">Spring</SelectItem>
               <SelectItem value="Fall">Fall</SelectItem>
@@ -302,7 +313,7 @@ export default function Enrollments() {
         </div>
       </div>
 
-      {/* Empty State */}
+
       {enrollments.length === 0 && (
         <Card className="p-12 text-center">
           <GraduationCap className="size-16 text-slate-300 mx-auto mb-4" />
@@ -400,16 +411,18 @@ export default function Enrollments() {
                               {enrollment.grade || '-'}
                             </TableCell>
                             <TableCell className="text-center">
-                              {enrollment.status === 'Active' && (
+                              {enrollment.status === 'ACTIVE' && (
                                 <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
-                                  <SelectTrigger className="w-28 h-8 text-xs border-slate-300">
-                                    <SelectValue placeholder="Action" />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="Drop">Drop</SelectItem>
-                                    <SelectItem value="Withdraw">Withdraw</SelectItem>
-                                  </SelectContent>
-                                </Select>
+                                <SelectTrigger className="w-28 h-8 text-xs border-slate-300 bg-black">
+                                  <SelectValue placeholder="Action" />
+                                </SelectTrigger>
+
+                                <SelectContent position="popper" className="z-50 bg-black">
+                                  <SelectItem value="Drop">Drop</SelectItem>
+                                  <SelectItem value="Withdraw">Withdraw</SelectItem>
+                                </SelectContent>
+                              </Select>
+
                               )}
                             </TableCell>
                           </TableRow>
@@ -539,16 +552,14 @@ export default function Enrollments() {
                   <SelectValue placeholder="Select grade" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="A+">A+</SelectItem>
                   <SelectItem value="A">A</SelectItem>
                   <SelectItem value="A-">A-</SelectItem>
-                  <SelectItem value="B+">B+</SelectItem>
                   <SelectItem value="B">B</SelectItem>
                   <SelectItem value="B-">B-</SelectItem>
-                  <SelectItem value="C+">C+</SelectItem>
                   <SelectItem value="C">C</SelectItem>
                   <SelectItem value="C-">C-</SelectItem>
                   <SelectItem value="D">D</SelectItem>
+                  <SelectItem value="E">E</SelectItem>
                   <SelectItem value="F">F</SelectItem>
                 </SelectContent>
               </Select>

@@ -28,6 +28,7 @@ export async function GET(req: Request) {
         co.acad_session         AS "semester",
         ce.enrolled_at::date    AS "enrollmentDate",
         ce.enrollment_status    AS "status",
+        c.credits              AS "credits",
         ce.grade
       FROM course_enrollments ce
       JOIN users u ON u.id = ce.student_id
