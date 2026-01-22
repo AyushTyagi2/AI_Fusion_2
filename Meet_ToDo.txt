@@ -105,7 +105,7 @@ Enroll / request enrollment
 Their requests go to:
 Faculty (or Advisor)
 
-👩‍🏫 Advisor / Faculty Approval
+👩‍🏫 Advisor / Faculty Approval - DONE IN BRANCH NISHANT/ADVISOR
 
 Faculty should see:
 Enrollment requests for their courses

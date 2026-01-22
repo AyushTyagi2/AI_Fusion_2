@@ -7,6 +7,7 @@ import { Instructors } from "../../components/instructors";
 import  Enrollments  from "../../components/adv_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
+import CoursePage from "../../components/coursepage";
 
 type Page =
   | "overview"
@@ -14,7 +15,8 @@ type Page =
   | "instructors"
   | "enrollments"
   | "attendance"
-  | "analytics";
+  | "analytics"
+  | "coursepage";
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -37,6 +39,8 @@ export default function App() {
     switch (currentPage) {
       case "overview":
         return <Overview />;
+      case "coursepage":
+        return <CoursePage />;
       case "courses":
         return <Courses />;
       case "instructors":
