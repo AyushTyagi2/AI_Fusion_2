@@ -1,0 +1,36 @@
+🖥 Multi-Role Demo Requirement (Important)
+
+Your instructor explicitly wants:
+Use two browsers
+Normal + Incognito
+So you can show:
+Student
+Instructor
+Admin
+Advisor
+
+all logged in at the same time.
+
+🔍 Usability & Scale Expectations
+
+Your UI must have:
+Search
+Filters
+Sorting
+Bulk actions
+Horizontal scrolling for wide tables
+No hidden columns
+
+He will penalize:
+Cramped tables
+Overflowed data
+Missing bulk operations
+
+📦 Submission Requirements (Non-Functional)
+
+You must submit:
+Source code (zip)
+README
+PPT
+5–10 min video demo
+Show all 4 roles

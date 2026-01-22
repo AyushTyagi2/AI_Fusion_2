@@ -17,3 +17,7 @@ steps to do it:-
 14. show the correct analytics on the analytics page.
 15. Time table generation system.
 16. Elective credits system.
+17. create the otp based system for login system.
+18. Make the UI better.
+19. Replace the hardcoded values. 
+20. making sort and filter.

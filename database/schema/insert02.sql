@@ -216,3 +216,8 @@ SELECT
     'seed_script'
 FROM person p
 WHERE p.org_id = '2023CSB1108';
+
+
+UPDATE courses
+SET ltp = ''
+WHERE course.id = '';
