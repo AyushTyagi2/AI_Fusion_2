@@ -1,31 +1,27 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
+export const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: {
+    user: "ayush04coder@gmail.com",
+    pass: process.env.GMAIL_APP_PASSWORD,
+  },
+});
 
-export async function sendStatusMail({
+
+export async function sendOtpMail({
   to,
-  author,
-  course,
-  status,
+  otp,
 }: {
   to: string;
-  author: string;
-  course: string;
-  status: string;
+  otp: string;
 }) {
-  await resend.emails.send({
-    from:  "AcadStack <onboarding@resend.dev>",
+  await transporter.sendMail({
+    from: `"AcadStack" <ayush04coder@gmail.com>`,
     to,
-    subject: `Course Status Update – ${course}`,
-    text: `
-Hello ${author},
-
-The status of course "${course}" has changed to "${status}".
-
-Please contact the academic section if you did not intend this change.
-
-Thanks,
-AcadStack
-    `,
+    subject: "Your AcadStack Login OTP",
+    text: `Your login OTP is ${otp}. It expires in 5 minutes.`,
   });
 }

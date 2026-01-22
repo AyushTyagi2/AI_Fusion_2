@@ -5,6 +5,7 @@ import { Input } from "./ui/input";
 import { useRouter } from "next/navigation";
 import { Label } from "./ui/label";
 import { GraduationCap, HelpCircle } from "lucide-react";
+import { sendOtpMail } from "../lib/email";
 interface LoginProps {
   onLogin: (user: {
     role: "student" | "instructor" | "admin";
@@ -34,6 +35,63 @@ export function Login({ onLogin }: LoginProps) {
   const [password, setPassword] = useState("");
   const[error, setError] = useState("");
   const router = useRouter();
+  const[otpMode,setotpMode] = useState(false);
+  const[otpSent,setotpSent] = useState(false);
+  const[otp,setOtp] = useState("");
+
+  async function handleotplogin(e: React.FormEvent){
+    setError("");
+
+    const res = await fetch("/api/auth/otp/send",{
+      method:"POST",
+      headers: {"Content-Type":"application/json"},
+      body:JSON.stringify({loginId}),
+    });
+
+    if(!res.ok){
+      setError("Failed to send otp!");
+      return;
+  }
+
+  setotpSent(true);
+  }
+
+  async function verifyOtp(){
+    setError("");
+
+    const normalizedLoginId = normalizeLoginId(loginId);
+    const res = await fetch("/api/auth/otp/recv",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({loginId,otp}),
+      }
+    );
+
+    if(!res.ok){
+      setError("Failed to match the otp!");
+    }
+
+    sessionStorage.setItem("loginId", normalizedLoginId);
+
+  const me = await fetch("/api/me").then((r) => r.json());
+
+  if (isStudentLoginId(normalizedLoginId)) {
+    router.push(`/students/${me.uuid}`);
+    sessionStorage.setItem("loginId", normalizedLoginId.toUpperCase());
+  } else if (isFacultyAdvisorLoginId(normalizedLoginId)) {
+    router.push(`/faculty_advisor/${me.uuid}`);
+  } else if (isInstructorLoginId(normalizedLoginId)) {
+    router.push(`/instructor/${me.uuid}`);
+    sessionStorage.setItem("loginId", normalizedLoginId.toUpperCase());
+  } else {
+    setError("Unknown user role");
+  }
+}
+
+
+
+
   async function handlemailogin(e: React.FormEvent) {
   e.preventDefault();
   setError("");
@@ -112,25 +170,55 @@ export function Login({ onLogin }: LoginProps) {
                   />
                 </div>
 
-                <div className="space-y-2 text-black">
-                  <Label htmlFor="password" className="text-sm text-slate-700">
-                    Password:
-                  </Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    placeholder="Your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full"
-                    required
-                  />
-                </div>
+                {!otpMode && (
+                      <div className="space-y-2 text-black">
+                        <Label htmlFor="password">Password:</Label>
+                        <Input
+                          id="password"
+                          type="password"
+                          placeholder="Your password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full"
+                          required
+                        />
+                      </div>
+                    )}
+
+                    {otpMode && otpSent && (
+                      <div className="space-y-2 text-black">
+                        <Label htmlFor="otp">OTP:</Label>
+                        <Input
+                          id="otp"
+                          type="text"
+                          placeholder="Enter OTP"
+                          value={otp}
+                          onChange={(e) => setOtp(e.target.value)}
+                          className="w-full"
+                        />
+                      </div>
+                    )}
+
 
                 <div className="flex gap-3 pt-2">
+                  {!otpMode && (
                   <Button type="submit" className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
                     Submit
                   </Button>
+                )}
+
+                {otpMode && !otpSent && (
+                  <Button type="button" onClick={handleotplogin} className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
+                    Send OTP
+                  </Button>
+                )}
+
+                {otpMode && otpSent && (
+                  <Button type="button" onClick={verifyOtp} className="bg-[#5D9E9C] hover:bg-[#4D8E8C]">
+                    Verify OTP
+                  </Button>
+                )}
+
                   
                 </div>
 
@@ -142,10 +230,18 @@ export function Login({ onLogin }: LoginProps) {
                     [Password Reset]
                   </button>
                   <button
+                  onClick={()=>{
+                    setotpMode(!otpMode);
+                    setotpSent(false);
+                    setOtp("");
+                    setPassword("");
+                    setError("");  
+                  }
+                  }
                     type="button"
                     className="text-blue-600 hover:text-blue-800 hover:underline"
                   >
-                    [Alt Login Options]
+                    {otpMode ? "Login with Password" : "Login with OTP"}
                   </button>
                 </div>
               </form>
