@@ -20,3 +20,33 @@ export function verifyJWT(token: string) {
     exp: number;
   };
 }
+import { NextResponse } from "next/server";
+
+export async function createJwtAndSetCookie(
+  res: NextResponse,
+  userUuid: string,
+  role: string
+) {
+  const token = createJWT(userUuid);
+
+  res.cookies.set({
+    name: "auth",
+    value: token,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7, // 7 days
+  });
+
+  // Optional: store role separately (useful for middleware)
+  res.cookies.set({
+    name: "user_role",
+    value: role,
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 7,
+  });
+}
