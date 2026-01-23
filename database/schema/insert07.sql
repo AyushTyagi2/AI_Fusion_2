@@ -5,7 +5,7 @@ INSERT INTO courses (
     created_by
 )
 SELECT
-    'CS217',
+    'CS215',
     'Advanced Compiler Design',
     '3-1-0',
     'AC',
@@ -32,7 +32,7 @@ SELECT
     'CSE',
     'seed_script'
 FROM courses c
-WHERE c.code = 'CS217';
+WHERE c.code = 'CS215';
 
 INSERT INTO course_instructors (
     offering_id,
@@ -50,7 +50,7 @@ SELECT
 FROM course_offerings co
 JOIN courses c ON c.id = co.course_id
 JOIN users u ON u.login_id = 'INS001'
-WHERE c.code = 'CS217';
+WHERE c.code = 'CS215';
 
 INSERT INTO course_enrollments (
     course_offering_id,
@@ -67,8 +67,8 @@ SELECT
     'seed_script'
 FROM course_offerings co
 JOIN courses c ON c.id = co.course_id
-JOIN users stu ON stu.login_id = '2023CSB1102'
-WHERE c.code = 'CS217';
+JOIN users stu ON stu.login_id = '2023CSB1108'
+WHERE c.code = 'CS215';
 
 SELECT id, login_id, is_deleted
 FROM users

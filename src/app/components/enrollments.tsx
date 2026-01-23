@@ -41,7 +41,7 @@ interface Enrollment {
   grade?: string;
   credits?: number;
   courseType?: string;
-  ltp?: string;
+  ltp: string;
 }
 
 function getStudentId() {
@@ -67,30 +67,60 @@ export default function Enrollments() {
     'F': 0
   };
 
-  // Extract credits from course name format like (3-1-0-5-3)
-  const extractCredits= (ltp: string): number => {
-    if (!ltp) return 0;
+  // Extract credits from LTP format like (3-1-0-5-3)
+  // LTP format: Lecture-Tutorial-Practical-Credits-ContactHours
+  const extractCredits = (ltp: string): number => {
+    if (!ltp) return 1;
     const parts = ltp.split('-');
-    // Credits is the last number in the LTP format
     if (parts.length >= 5) {
-      return parseFloat(parts[4]) || 0;
+      const credits = parseFloat(parts[4]);
+      return credits > 0 ? credits : 1;
     }
-    return 0;
+    // If LTP format is incomplete, assign 1 credit as default
+    return 1;
   };
 
-
   const parseSemester = (acadSession: string): { year: number; semester: string } => {
-    const [yearStr, semNum] = acadSession.split('-');
-    const year = parseInt(yearStr);
-    const semesterMap: { [key: string]: string } = {
-      'I': 'Spring',
-      'S': 'Summer',
-      'III': 'Fall'
-    };
-    return {
-      year,
-      semester: semesterMap[semNum] || 'Spring'
-    };
+    if (!acadSession) {
+      return { year: new Date().getFullYear(), semester: 'Spring' };
+    }
+    
+    const parts = acadSession.split('-');
+    
+    // Handle format like "2023-24-I" or "2023-24" or "2023-I"
+    if (parts.length >= 3) {
+      // Format: "2023-24-I"
+      const year = parseInt(parts[0]);
+      const semNum = parts[2];
+      const semesterMap: { [key: string]: string } = {
+        'I': 'Spring',
+        'II': 'Summer',
+        'S': 'Summer',
+        'III': 'Fall'
+      };
+      return { year, semester: semesterMap[semNum] || 'Spring' };
+    } else if (parts.length === 2) {
+      // Format: "2023-24" (no semester specified) or "2023-I"
+      const year = parseInt(parts[0]);
+      const secondPart = parts[1];
+      
+      // Check if second part is a semester indicator
+      if (['I', 'II', 'III', 'S'].includes(secondPart)) {
+        const semesterMap: { [key: string]: string } = {
+          'I': 'Spring',
+          'II': 'Summer',
+          'S': 'Summer',
+          'III': 'Fall'
+        };
+        return { year, semester: semesterMap[secondPart] || 'Spring' };
+      }
+      
+      // Otherwise it's year-year format, default to Spring
+      return { year, semester: 'Spring' };
+    }
+    
+    // Fallback
+    return { year: new Date().getFullYear(), semester: 'Spring' };
   };
 
   // Group enrollments by courseType
@@ -151,6 +181,10 @@ export default function Enrollments() {
         
         const data = await res.json();
         
+        // DEBUG: Check what API returns
+        console.log('API Response:', data);
+        console.log('First enrollment LTP:', data[0]?.ltp);
+        
         if (data.error) {
           throw new Error(data.error);
         }
@@ -158,6 +192,23 @@ export default function Enrollments() {
         // Transform API data to match our Enrollment interface
         const transformedData: Enrollment[] = data.map((item: any) => {
           const { year, semester } = parseSemester(item.semester);
+          const ltp = item.ltp || '0-0-0-1-0'; // Default LTP with 1 credit
+          const credits = extractCredits(ltp);
+          
+          // TEMPORARY: Assign random grades for testing
+          const possibleGrades = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D'];
+          const randomGrade = possibleGrades[Math.floor(Math.random() * possibleGrades.length)];
+          const grade = item.grade || randomGrade;
+          
+          console.log('Transforming enrollment:', {
+            course: item.courseCode,
+            ltp: ltp,
+            extractedCredits: credits,
+            grade: grade,
+            status: item.status,
+            semester: `${year}-${semester}`
+          });
+          
           return {
             id: item.id.toString(),
             studentId: item.studentId,
@@ -168,9 +219,10 @@ export default function Enrollments() {
             year,
             enrollmentDate: item.enrollmentDate,
             status: item.status || 'Active',
-            grade: item.grade,
-            courseType: 'Credit', 
-            credits: extractCredits(item.ltp)            
+            grade: grade,
+            courseType: 'Credit',
+            ltp: ltp,
+            credits: credits
           };
         });
 
@@ -213,7 +265,8 @@ export default function Enrollments() {
       status: formData.status || "Active",
       grade: formData.grade,
       courseType: formData.courseType || "Credit",
-      credits: formData.credits || 0,
+      ltp: formData.ltp || '0-0-0-1-0',
+      credits: formData.credits || 1,
     };
     setEnrollments([...enrollments, newEnrollment]);
     setDialogOpen(false);
@@ -271,32 +324,23 @@ export default function Enrollments() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-black" />
-           <Input
-            placeholder="Search courses..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="
-            pl-10 
-          border-black 
-          text-black 
-          placeholder:text-black 
-            focus-visible:ring-0 
-            focus-visible:ring-offset-0
-            "
-          />
-
+            <Input
+              placeholder="Search courses..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 border-black text-black placeholder:text-black focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
           </div>
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="border-black text-black data-[placeholder]:text-black">
-            <SelectValue placeholder="All Status" />
+              <SelectValue placeholder="All Status" />
             </SelectTrigger>
-
-           <SelectContent className="bg-black text-white">
-             <SelectItem value="all">All Status</SelectItem>
-             <SelectItem value="Active">Active</SelectItem>
-             <SelectItem value="Completed">Completed</SelectItem>
-             <SelectItem value="Dropped">Dropped</SelectItem>
-           </SelectContent>
+            <SelectContent className="bg-black text-white">
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="Active">Active</SelectItem>
+              <SelectItem value="Completed">Completed</SelectItem>
+              <SelectItem value="Dropped">Dropped</SelectItem>
+            </SelectContent>
           </Select>
 
           <Select value={filterSemester} onValueChange={setFilterSemester}>
@@ -312,7 +356,6 @@ export default function Enrollments() {
           </Select>
         </div>
       </div>
-
 
       {enrollments.length === 0 && (
         <Card className="p-12 text-center">
@@ -347,28 +390,55 @@ export default function Enrollments() {
               const [year, semester] = semesterKey.split('-');
               const semesterNum = semester === 'Spring' ? 'I' : semester === 'Summer' ? 'II' : 'III';
               
-              const completedEnrollments = semesterEnrollments.filter(e => e.status === 'Completed');
-              const semesterCredits = completedEnrollments.reduce((sum, e) => sum + extractCredits(e.courseName), 0);
+              console.log(`\n=== Calculating SGPA/CGPA for ${year}-${semester} ===`);
+              console.log('All enrollments:', semesterEnrollments.map(e => ({
+                course: e.courseCode,
+                grade: e.grade,
+                credits: e.credits,
+                status: e.status
+              })));
+              
+              // Credits registered = all courses (even without grades)
+              const totalRegisteredCredits = semesterEnrollments.reduce((sum, e) => sum + (e.credits || 1), 0);
+              
+              // Only include courses with valid grades for GPA calculation
+              const gradedEnrollments = semesterEnrollments.filter(e => 
+                e.grade && e.grade !== '' && e.grade !== 'F' && e.grade !== 'E'
+              );
+              
+              console.log('Graded enrollments:', gradedEnrollments.map(e => ({
+                course: e.courseCode,
+                grade: e.grade,
+                credits: e.credits
+              })));
+              
+              // Earned credits = only graded courses
+              const earnedCredits = gradedEnrollments.reduce((sum, e) => sum + (e.credits || 1), 0);
+              console.log('Registered credits:', totalRegisteredCredits, 'Earned credits:', earnedCredits);
               
               let semesterPoints = 0;
-              completedEnrollments.forEach(e => {
-                if (e.grade) {
-                  const credits = extractCredits(e.courseName);
-                  semesterPoints += (gradeToPoints[e.grade] || 0) * credits;
-                }
+              gradedEnrollments.forEach(e => {
+                const credits = e.credits || 1; 
+                const gradePoint = gradeToPoints[e.grade || ''] || 0;
+                console.log(`  ${e.courseCode}: grade=${e.grade}, gradePoint=${gradePoint}, credits=${credits}, points=${gradePoint * credits}`);
+                semesterPoints += gradePoint * credits;
               });
               
-              const sgpa = semesterCredits > 0 ? (semesterPoints / semesterCredits).toFixed(2) : '0.00';
+              console.log('Total semester points:', semesterPoints);
               
-              cumulativeCredits += semesterCredits;
+              const sgpa = earnedCredits > 0 ? (semesterPoints / earnedCredits).toFixed(2) : '0.00';
+              
+              cumulativeCredits += earnedCredits;
               cumulativePoints += semesterPoints;
               const cgpa = cumulativeCredits > 0 ? (cumulativePoints / cumulativeCredits).toFixed(2) : '0.00';
+              
+              console.log(`SGPA: ${sgpa}, CGPA: ${cgpa}`);
 
               return (
                 <Card key={semesterKey} className="border border-slate-300 shadow-sm overflow-hidden">
                   {/* Semester Header */}
                   <div className="bg-slate-900 text-white px-6 py-3 text-sm font-medium">
-                    Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits registered: {semesterCredits} | Earned Credits: {semesterCredits} | Cumul. Earned Credits: {cumulativeCredits} | CGPA: {cgpa}
+                    Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits registered: {totalRegisteredCredits} | Earned Credits: {earnedCredits} | Cumul. Earned Credits: {cumulativeCredits} | CGPA: {cgpa}
                   </div>
 
                   {/* Table */}
@@ -413,16 +483,14 @@ export default function Enrollments() {
                             <TableCell className="text-center">
                               {enrollment.status === 'ACTIVE' && (
                                 <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
-                                <SelectTrigger className="w-28 h-8 text-xs border-slate-300 bg-black">
-                                  <SelectValue placeholder="Action" />
-                                </SelectTrigger>
-
-                                <SelectContent position="popper" className="z-50 bg-black">
-                                  <SelectItem value="Drop">Drop</SelectItem>
-                                  <SelectItem value="Withdraw">Withdraw</SelectItem>
-                                </SelectContent>
-                              </Select>
-
+                                  <SelectTrigger className="w-28 h-8 text-xs border-slate-300 bg-black">
+                                    <SelectValue placeholder="Action" />
+                                  </SelectTrigger>
+                                  <SelectContent position="popper" className="z-50 bg-black">
+                                    <SelectItem value="Drop">Drop</SelectItem>
+                                    <SelectItem value="Withdraw">Withdraw</SelectItem>
+                                  </SelectContent>
+                                </Select>
                               )}
                             </TableCell>
                           </TableRow>

@@ -20,8 +20,6 @@ Usage:
     python schedule_matcher_timetable.py --csv timetable.csv \
         --courses PH101,MA102,CS201 \
         --out result.json
-
-Author: ChatGPT
 """
 
 from __future__ import annotations

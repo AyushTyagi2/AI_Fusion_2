@@ -27,6 +27,10 @@ CROSS JOIN (
     ('CS206','Software Engineering','3-1-0','S',FALSE,3.0,NULL,'Software lifecycle')
 ) AS v(code,title,ltp,frequency,has_lab,credits,prereq,objectives)
 WHERE u.login_id = 'advisor1';
+
+UPDATE courses
+SET ltp = '3-1-0-5-3'
+WHERE code IN ('CS209', 'CS202', 'CS203', 'CS204', 'CS205', 'CS206');
 INSERT INTO course_offerings (
     acad_session, course_id, status,
     slot, section, dept_name, created_by
