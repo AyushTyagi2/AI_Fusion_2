@@ -25,6 +25,7 @@ export async function GET(req: Request) {
         CONCAT(u.first_name, ' ', u.last_name) AS "studentName",
         c.code                  AS "courseCode",
         c.title                 AS "courseName",
+        c.ltp                   AS "ltp",
         co.acad_session         AS "semester",
         ce.enrolled_at::date    AS "enrollmentDate",
         ce.enrollment_status    AS "status",
