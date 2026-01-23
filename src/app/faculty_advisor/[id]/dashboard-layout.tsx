@@ -1,6 +1,5 @@
-
 "use client";
-import { ReactNode, useState } from "react";
+import { ReactNode, useState, useEffect } from "react";
 import {
   GraduationCap,
   BookOpen,
@@ -13,9 +12,11 @@ import {
   Menu,
   X,
   Home,
+  ChevronDown,
+  ChevronRight,
+  Loader2
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-
 
 interface DashboardLayoutProps {
   children: ReactNode;
@@ -24,7 +25,7 @@ interface DashboardLayoutProps {
   onLogout: () => void;
 }
 
-const navItems = [
+const baseNavItems = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "courses", label: "Courses", icon: BookOpen },
   { id: "instructors", label: "Instructors", icon: UserCircle },
@@ -33,6 +34,11 @@ const navItems = [
   { id: "analytics", label: "Analytics", icon: BarChart3 },
 ];
 
+interface CourseSummary {
+  code: string;
+  name: string;
+}
+
 export function DashboardLayout({
   children,
   currentPage,
@@ -40,6 +46,69 @@ export function DashboardLayout({
   onLogout,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  
+  // State for dynamic courses
+  const [instructorCourses, setInstructorCourses] = useState<CourseSummary[]>([]);
+  const [enrollmentsExpanded, setEnrollmentsExpanded] = useState(false);
+  const [loadingCourses, setLoadingCourses] = useState(false);
+  
+  // Track the currently selected course code locally to highlight it in the menu
+  const [selectedCourseCode, setSelectedCourseCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function fetchCourses() {
+      if (typeof window === "undefined") return;
+      const instructorId = sessionStorage.getItem("loginId");
+      
+      // If we are refreshing the page and already on "coursepage", try to recover the active course
+      const cachedCourse = sessionStorage.getItem("currentCourseCode");
+      if (cachedCourse) setSelectedCourseCode(cachedCourse);
+
+      if (!instructorId) return;
+
+      try {
+        setLoadingCourses(true);
+        const res = await fetch(`/api/instructor_enroll?instructorId=${instructorId}`);
+        
+        if (!res.ok) throw new Error("Failed to fetch");
+        
+        const data = await res.json();
+        
+        if (data.error) throw new Error(data.error);
+
+        const uniqueMap = new Map();
+        data.forEach((item: any) => {
+          if (!uniqueMap.has(item.courseCode)) {
+            uniqueMap.set(item.courseCode, {
+              code: item.courseCode,
+              name: item.courseName
+            });
+          }
+        });
+
+        setInstructorCourses(Array.from(uniqueMap.values()));
+      } catch (err) {
+        console.error("Failed to load navigation courses", err);
+      } finally {
+        setLoadingCourses(false);
+      }
+    }
+
+    fetchCourses();
+  }, []);
+
+  const handleCourseClick = (course: CourseSummary) => {
+    // 1. Save to session so the CoursePage knows what to load
+    sessionStorage.setItem("currentCourseCode", course.code);
+    sessionStorage.setItem("currentCourseName", course.name);
+    
+    // 2. Update local state for highlighting
+    setSelectedCourseCode(course.code);
+
+    // 3. Navigate to the generic 'coursepage'
+    onNavigate("coursepage");
+    setSidebarOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -85,20 +154,84 @@ export function DashboardLayout({
           `}
         >
           <nav className="p-4 space-y-1 mt-16 lg:mt-0">
-            {navItems.map((item) => {
+            {baseNavItems.map((item) => {
               const Icon = item.icon;
-              const isActive = currentPage === item.id;
+              // Active if it matches ID, OR if it's "enrollments" and we are on "coursepage"
+              const isSectionActive = currentPage === item.id || (item.id === 'enrollments' && currentPage === 'coursepage');
+              
+              if (item.id === "enrollments") {
+                return (
+                  <div key={item.id} className="space-y-1">
+                    <button
+                      onClick={() => setEnrollmentsExpanded(!enrollmentsExpanded)}
+                      className={`
+                        w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all
+                        ${isSectionActive ? "bg-slate-100 text-[#5D9E9C] font-medium" : "text-slate-700 hover:bg-slate-100"}
+                      `}
+                    >
+                      <div className="flex items-center gap-3">
+                        <Icon className="size-5 flex-shrink-0" />
+                        <span className="font-medium">{item.label}</span>
+                      </div>
+                      {enrollmentsExpanded ? (
+                        <ChevronDown className="size-4 opacity-50" />
+                      ) : (
+                        <ChevronRight className="size-4 opacity-50" />
+                      )}
+                    </button>
+
+                    {/* Sub-list for Courses */}
+                    {enrollmentsExpanded && (
+                      <div className="ml-4 pl-4 border-l-2 border-slate-100 space-y-1">
+                        {loadingCourses ? (
+                          <div className="flex items-center gap-2 px-4 py-2 text-xs text-slate-400">
+                             <Loader2 className="size-3 animate-spin" /> Loading...
+                          </div>
+                        ) : instructorCourses.length > 0 ? (
+                          instructorCourses.map((course) => {
+                            // Highlight if we are on "coursepage" AND this is the selected code
+                            const isCourseActive = currentPage === "coursepage" && selectedCourseCode === course.code;
+                            
+                            return (
+                              <button
+                                key={course.code}
+                                onClick={() => handleCourseClick(course)}
+                                className={`
+                                  w-full text-left px-4 py-2 rounded-md text-sm transition-colors truncate
+                                  ${isCourseActive 
+                                    ? "bg-[#5D9E9C]/10 text-[#5D9E9C] font-medium" 
+                                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"}
+                                `}
+                                title={course.name}
+                              >
+                                {course.code}
+                              </button>
+                            );
+                          })
+                        ) : (
+                          <div className="px-4 py-2 text-xs text-slate-400 italic">
+                            No courses found
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <button
                   key={item.id}
                   onClick={() => {
                     onNavigate(item.id);
                     setSidebarOpen(false);
+                    // Clear course selection if navigating away
+                    setSelectedCourseCode(null);
                   }}
                   className={`
                     w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
                     ${
-                      isActive
+                      currentPage === item.id
                         ? "bg-[#5D9E9C] text-white shadow-md"
                         : "text-slate-700 hover:bg-slate-100"
                     }
