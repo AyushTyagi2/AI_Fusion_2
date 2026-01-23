@@ -234,7 +234,7 @@ export function Login({ onLogin }: LoginProps) {
                     value={loginId}
                     onChange={(e) => setLoginId(e.target.value)}
                     onKeyPress={handleKeyPress}
-                    className="w-full h-11 border-slate-300 focus:border-teal-500 focus:ring-teal-500 transition-all"
+                    className="w-full h-11 text-black border-slate-300 focus:border-teal-500 focus:ring-teal-500 transition-all"
                     disabled={isLoading}
                   />
                 </div>
@@ -252,7 +252,7 @@ export function Login({ onLogin }: LoginProps) {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      className="w-full h-11 border-slate-300 focus:border-teal-500 focus:ring-teal-500 transition-all"
+                      className="w-full text-black h-11 border-slate-300 focus:border-teal-500 focus:ring-teal-500 transition-all"
                       disabled={isLoading}
                     />
                   </div>
@@ -271,7 +271,7 @@ export function Login({ onLogin }: LoginProps) {
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       onKeyPress={handleKeyPress}
-                      className="w-full h-11 border-slate-300 focus:border-teal-500 focus:ring-teal-500 transition-all tracking-widest text-center text-lg"
+                      className="w-full h-11 text-black border-slate-300 focus:border-teal-500 focus:ring-teal-500 transition-all tracking-widest text-center text-lg"
                       maxLength={6}
                       disabled={isLoading}
                     />

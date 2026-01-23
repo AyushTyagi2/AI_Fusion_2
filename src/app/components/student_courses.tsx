@@ -197,21 +197,6 @@ useEffect(() => {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-11 h-11 text-black border-slate-200 focus:border-green-500 focus:ring-green-500"
                 />
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-slate-400" />
-               <Input
-                  placeholder="Search courses..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="
-                  pl-10 
-                  border-black 
-                  text-black 
-                  placeholder:text-black 
-                  focus-visible:ring-0 
-                  focus-visible:ring-offset-0
-                "
-              />
-
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -225,16 +210,6 @@ useEffect(() => {
                   <SelectItem value="Mandatory" className="text-black">Mandatory</SelectItem>
                   <SelectItem value="Elective" className="text-black">Elective</SelectItem>
                 </SelectContent>
-                <SelectTrigger className="h-11 border-black text-black data-[placeholder]:text-black">
-                <SelectValue placeholder="Course Type" />
-                </SelectTrigger>
-
-                <SelectContent className="bg-white text-black">
-                <SelectItem value="all">All Types</SelectItem>
-                <SelectItem value="Mandatory">Mandatory</SelectItem>
-                <SelectItem value="Elective">Elective</SelectItem>
-              </SelectContent>
-
               </Select>
             </div>
             <div>
@@ -248,17 +223,6 @@ useEffect(() => {
                   <SelectItem value="Spring" className="text-black">Spring</SelectItem>
                   <SelectItem value="Summer" className="text-black">Summer</SelectItem>
                 </SelectContent>
-                <SelectTrigger className="h-11 border-black text-black data-[placeholder]:text-black">
-                <SelectValue placeholder="Semester" />
-                </SelectTrigger>
-
-                <SelectContent className="bg-white text-black">
-                <SelectItem value="all">All Semesters</SelectItem>
-                <SelectItem value="Fall">Fall</SelectItem>
-                <SelectItem value="Spring">Spring</SelectItem>
-                <SelectItem value="Summer">Summer</SelectItem>
-              </SelectContent>
-
               </Select>
             </div>
           </div>

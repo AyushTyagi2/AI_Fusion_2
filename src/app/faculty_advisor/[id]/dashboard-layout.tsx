@@ -17,7 +17,7 @@ import {
   Loader2
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-
+import {useRouter} from "next/navigation";
 interface DashboardLayoutProps {
   children: ReactNode;
   currentPage: string;
@@ -43,10 +43,15 @@ export function DashboardLayout({
   children,
   currentPage,
   onNavigate,
-  onLogout,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  
+   const router = useRouter();
+    async function onLogout(){
+      await fetch("/api/auth/logout", {
+        method:"POST",
+      });
+      router.push("/");
+    }
   // State for dynamic courses
   const [instructorCourses, setInstructorCourses] = useState<CourseSummary[]>([]);
   const [enrollmentsExpanded, setEnrollmentsExpanded] = useState(false);
