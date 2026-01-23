@@ -1,7 +1,7 @@
 // app/api/instructor_enroll/[id]/accept/route.ts
 import { NextResponse } from "next/server";
 import { queryWithTimeout } from "@/lib/db";
-import { sendStatusMail } from "@/src/app/lib/email";
+import { sendStatusMail } from "@/src/app/lib/otpemail";
 
 export async function POST(
   req: Request,

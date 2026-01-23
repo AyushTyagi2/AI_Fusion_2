@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { queryWithTimeout } from "@/lib/db";
 import crypto from "crypto";
-import { sendOtpMail } from "../../../../lib/email";
+import { sendOtpMail } from "../../../../lib/otpemail";
 
 function generateOtp() {
   return Math.floor(100000 + Math.random() * 900000).toString();
