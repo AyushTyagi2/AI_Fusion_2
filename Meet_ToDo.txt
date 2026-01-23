@@ -97,33 +97,33 @@ Students must be able to:
 
 See all courses offered in a semester
 
-Filter by:
-Department
-Course
-Enroll / request enrollment
+Filter by:[done]
+Department [done]
+Course [done]
+Enroll / request enrollment [done]
 
 Their requests go to:
-Faculty (or Advisor)
+Faculty (or Advisor) [done]
 
 👩‍🏫 Advisor / Faculty Approval - DONE IN BRANCH NISHANT/ADVISOR
 
-Faculty should see:
-Enrollment requests for their courses
-Who requested
-Which course
+Faculty should see: [done]
+Enrollment requests for their courses [done]
+Who requested [done]
+Which course [done]
 
 For electives with hundreds of requests, system must have:
-Bulk Operations
-Select multiple students
-Approve all
-Reject all
-Mixed approve / reject
+Bulk Operations [done]
+Select multiple students [done]
+Approve all [done]
+Reject all [done]
+Mixed approve / reject [done]
 
 📊 Enrollment Management (Scaling)
 
 System must support:
 
-Search by:
+Search by: 
 Roll number
 Name
 Course

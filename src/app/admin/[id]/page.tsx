@@ -1,12 +1,12 @@
 "use client";
 import { useState } from "react";
 import { DashboardLayout } from "../../components/dashboard-layout";
-import { Overview } from "../../components/admin";
+import { Overview } from "../../components/admin/admin";
 import { Programs } from "../../components/programs";
 import { Courses } from "../../components/Instructor_courses";
 import { Students } from "../../components/students";
-import { Instructors } from "../../components/instructors";
-import { Enrollments } from "../../components/enrollments";
+import { Instructors } from "../../components/admin/instructors";
+import { Enrollments } from "../../components/student/enrollments";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 

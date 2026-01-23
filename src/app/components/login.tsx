@@ -101,6 +101,7 @@ export function Login({ onLogin }: LoginProps) {
         setError("Invalid OTP. Please try again.");
         return;
       }
+      console.log("normalizedloginId", normalizeLoginId);
 
       sessionStorage.setItem("loginId", normalizedLoginId);
       const me = await fetch("/api/me").then((r) => r.json());
@@ -137,6 +138,7 @@ export function Login({ onLogin }: LoginProps) {
         setError("Invalid credentials. Please check your login ID and password.");
         return;
       }
+      console.log("normalizedloginId", normalizeLoginId);
 
       sessionStorage.setItem("loginId", normalizedLoginId);
       const me = await fetch("/api/me").then((r) => r.json());

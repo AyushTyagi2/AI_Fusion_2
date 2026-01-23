@@ -3,21 +3,29 @@ import { queryWithTimeout } from "@/lib/db";
 
 export async function GET(req: Request) {
   try {
+    console.log("=== START OF REQUEST ===");
+    console.log("Full URL:", req.url);
+    
     const { searchParams } = new URL(req.url);
+    console.log("All search params:", Object.fromEntries(searchParams.entries()));
 
-    const raw = searchParams.get("instructorId");
-    const instructorId = raw
+    const raw = searchParams.get("advisorId");
+    console.log("Raw advisorId from params:", raw);
+    
+    const advisorId = raw
       ? raw.slice(0, raw.indexOf("@") === -1 ? raw.length : raw.indexOf("@"))
       : null;
+    console.log("Normalized advisorId:", advisorId);
 
-    console.log("Normalized instructorId:", instructorId);
-
-    if (!instructorId) {
+    if (!advisorId) {
+      console.log("ERROR: advisorId is missing or null");
       return NextResponse.json(
-        { error: "instructorId is required" },
+        { error: "advisorId is required" },
         { status: 400 }
       );
     }
+
+    console.log("About to execute query with advisorId:", advisorId);
 
     const result = await queryWithTimeout(
       `
@@ -37,12 +45,10 @@ JOIN users stu
 JOIN person p
   ON p.id = stu.person_id
 JOIN batch_advisors ba
-  ON ba.dept_name = p.dept_name
- AND ba.degree = p.degree
- AND ba.entry_year = p.year_of_entry
+  ON ba.year_of_entry = p.year_of_entry
  AND ba.is_active = TRUE
 JOIN users fa
-  ON fa.id = ba.advisor_id
+  ON fa.id = ba.user_id
 JOIN course_offerings co
   ON co.id = ce.course_offering_id
 JOIN courses c
@@ -53,14 +59,20 @@ WHERE
     AND ce.is_deleted = FALSE
     AND co.is_deleted = FALSE
 ORDER BY ce.enrolled_at DESC;
-
       `,
-      [instructorId]
+      [advisorId]
     );
+
+    console.log("Query executed successfully");
+    console.log("Number of rows returned:", result.rows.length);
+    console.log("First 3 rows:", JSON.stringify(result.rows.slice(0, 3), null, 2));
+    console.log("=== END OF REQUEST ===");
 
     return NextResponse.json(result.rows);
   } catch (err: any) {
-    console.error(err);
+    console.error("=== ERROR IN REQUEST ===");
+    console.error("Error message:", err.message);
+    console.error("Error stack:", err.stack);
     return NextResponse.json(
       { error: err.message },
       { status: 500 }

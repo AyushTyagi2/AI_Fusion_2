@@ -52,6 +52,7 @@ IIT Ropar`,
     return { success: true, messageId: info.messageId };
   } catch (error) {
     console.error("Failed to send email:", error);
-    throw new Error(`Email delivery failed: ${error.message}`);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    throw new Error(`Email delivery failed: ${errorMessage}`);
   }
 }

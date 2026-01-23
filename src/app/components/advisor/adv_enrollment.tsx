@@ -1,15 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+} from "../ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Search, GraduationCap, Loader2, Check, X, Calendar, User, BookOpen } from "lucide-react";
 
 interface Enrollment {
@@ -51,7 +51,7 @@ export default function Enrollments() {
         setLoading(true);
 
         const res = await fetch(
-          `/api/instructor_enroll?instructorId=${instructorId}`
+          `/api/adv_enrollment?advisorId=${instructorId}`
         );
 
         if (!res.ok) {
@@ -94,7 +94,7 @@ export default function Enrollments() {
     setProcessingIds(prev => new Set(prev).add(enrollmentId));
     
     try {
-      const response = await fetch(`/api/instructor_enroll/${enrollmentId}/accept`, { 
+      const response = await fetch(`/api/adv_enrollment/${enrollmentId}/accept`, { 
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -134,7 +134,7 @@ export default function Enrollments() {
     setProcessingIds(prev => new Set(prev).add(enrollmentId));
     
     try {
-      const response = await fetch(`/api/instructor_enroll/${enrollmentId}/reject`, { 
+      const response = await fetch(`/api/adv_enrollment/${enrollmentId}/reject`, { 
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

@@ -73,7 +73,7 @@ export function DashboardLayout({
 
       try {
         setLoadingCourses(true);
-        const res = await fetch(`/api/instructor_enroll?instructorId=${instructorId}`);
+        const res = await fetch(`/api/adv_enrollment?advisorId=${instructorId}`);
         
         if (!res.ok) throw new Error("Failed to fetch");
         

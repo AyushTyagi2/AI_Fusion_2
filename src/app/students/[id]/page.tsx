@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Student } from "../../components/student";
-import  Courses  from "../../components/student_courses";
-import  Enrollments  from "../../components/enrollments";
+import  Courses  from "../../components/student/student_courses";
+import  Enrollments  from "../../components/student/enrollments";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 import TimetablePage from "../../components/timetable";

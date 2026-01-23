@@ -5,10 +5,11 @@ import { queryWithTimeout } from "@/lib/db";
 
 export async function POST(req: Request) {
   try {
-    const { courseCode, acadSession, section, enrollmentType } =
+    const { courseCode, studentId,
+          enrollmentType} =
       await req.json();
 
-    if (!courseCode || !acadSession || !section) {
+    if (!courseCode) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -16,13 +17,13 @@ export async function POST(req: Request) {
     }
 
     // 1️⃣ Authenticate user
-    const token = cookies().get("auth")?.value;
+    const token = (await cookies()).get("auth")?.value;
     if (!token) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const payload = verifyJWT(token);
-    const userId = payload.userId;
+    const userId = payload.sub;
 
     // 2️⃣ Single atomic insert
     const result = await queryWithTimeout(
@@ -42,18 +43,18 @@ export async function POST(req: Request) {
         'api'
       FROM course_offerings co
       JOIN courses c ON c.id = co.course_id
-      JOIN users u ON u.id = $1
+      JOIN users u ON u.login_id = $1
       WHERE
         c.code = $2
         AND co.acad_session = $3
       RETURNING id, uuid;
       `,
       [
-        userId,        // $1
+        studentId,        // $1
         courseCode,    // $2
         "2023-24",   // $3
-        enrollmentType ?? "REGULAR", // $4
-                // $5
+        "INSAPPROVAL", // $4
+        //"2023-24"    // $5
       ]
     );
 

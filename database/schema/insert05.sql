@@ -54,3 +54,33 @@ SELECT
     'seed_script'
 FROM person p
 WHERE p.org_id LIKE 'INS%';
+
+SELECT
+    ce.id                          AS "enrollmentId",
+    stu.login_id                   AS "studentId",
+    CONCAT(stu.first_name, ' ', stu.last_name) AS "studentName",
+    c.code                         AS "courseCode",
+    c.title                        AS "courseName",
+    co.acad_session                AS "semester",
+    ce.enrolled_at::date           AS "enrollmentDate",
+    ce.enrollment_type             AS "enrollmentType",
+    ce.enrollment_status           AS "status"
+FROM course_enrollments ce
+JOIN users stu
+  ON stu.id = ce.student_id
+JOIN person p
+  ON p.id = stu.person_id
+JOIN batch_advisors ba
+  ON ba.year_of_entry = p.year_of_entry
+JOIN users fa
+  ON fa.id = ba.user_id
+JOIN course_offerings co
+  ON co.id = ce.course_offering_id
+JOIN courses c
+  ON c.id = co.course_id
+WHERE
+    fa.login_id = 'advisor1'
+    AND ce.enrollment_type = 'FADVAPPROVAL'
+    AND ce.is_deleted = FALSE
+    AND co.is_deleted = FALSE
+ORDER BY ce.enrolled_at DESC;
