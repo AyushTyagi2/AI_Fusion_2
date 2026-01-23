@@ -3,7 +3,6 @@ import { ReactNode, useState, useEffect } from "react";
 import {
   GraduationCap,
   BookOpen,
-  Users,
   UserCircle,
   ClipboardList,
   CheckSquare,
@@ -17,12 +16,15 @@ import {
   Loader2
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-import {useRouter} from "next/navigation";
+import { useRouter } from "next/navigation";
+
 interface DashboardLayoutProps {
   children: ReactNode;
   currentPage: string;
   onNavigate: (page: string) => void;
   onLogout: () => void;
+  // NEW: Prop to notify parent of selection
+  onCourseSelect: (code: string, name: string) => void;
 }
 
 const baseNavItems = [
@@ -43,29 +45,31 @@ export function DashboardLayout({
   children,
   currentPage,
   onNavigate,
+  onLogout,
+  onCourseSelect, // Destructure new prop
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-   const router = useRouter();
-    async function onLogout(){
-      await fetch("/api/auth/logout", {
-        method:"POST",
-      });
-      router.push("/");
-    }
-  // State for dynamic courses
+  const router = useRouter();
+
+  async function handleLogoutFunc() {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+    });
+    onLogout(); // Call parent logout handler
+    router.push("/");
+  }
+
   const [instructorCourses, setInstructorCourses] = useState<CourseSummary[]>([]);
   const [enrollmentsExpanded, setEnrollmentsExpanded] = useState(false);
   const [loadingCourses, setLoadingCourses] = useState(false);
-  
-  // Track the currently selected course code locally to highlight it in the menu
   const [selectedCourseCode, setSelectedCourseCode] = useState<string | null>(null);
 
   useEffect(() => {
     async function fetchCourses() {
       if (typeof window === "undefined") return;
       const instructorId = sessionStorage.getItem("loginId");
-      
-      // If we are refreshing the page and already on "coursepage", try to recover the active course
+
+      // Recover active course for sidebar highlighting
       const cachedCourse = sessionStorage.getItem("currentCourseCode");
       if (cachedCourse) setSelectedCourseCode(cachedCourse);
 
@@ -74,11 +78,8 @@ export function DashboardLayout({
       try {
         setLoadingCourses(true);
         const res = await fetch(`/api/adv_enrollment?advisorId=${instructorId}`);
-        
         if (!res.ok) throw new Error("Failed to fetch");
-        
         const data = await res.json();
-        
         if (data.error) throw new Error(data.error);
 
         const uniqueMap = new Map();
@@ -103,21 +104,19 @@ export function DashboardLayout({
   }, []);
 
   const handleCourseClick = (course: CourseSummary) => {
-    // 1. Save to session so the CoursePage knows what to load
-    sessionStorage.setItem("currentCourseCode", course.code);
-    sessionStorage.setItem("currentCourseName", course.name);
-    
-    // 2. Update local state for highlighting
+    // 1. Update local state for highlighting
     setSelectedCourseCode(course.code);
 
-    // 3. Navigate to the generic 'coursepage'
-    onNavigate("coursepage");
+    // 2. NEW: Notify parent (page.tsx) instead of just setting storage manually
+    // The parent handles persistence and navigation now
+    onCourseSelect(course.code, course.name);
+
+    // 3. Close sidebar on mobile
     setSidebarOpen(false);
   };
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
-      {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
         <div className="px-4 lg:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -138,7 +137,7 @@ export function DashboardLayout({
             </div>
           </div>
           <Button
-            onClick={onLogout}
+            onClick={handleLogoutFunc}
             variant="ghost"
             size="sm"
             className="flex items-center gap-2 text-slate-600 hover:text-red-600"
@@ -150,7 +149,6 @@ export function DashboardLayout({
       </header>
 
       <div className="flex flex-1">
-        {/* Sidebar */}
         <aside
           className={`
             fixed lg:static inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200
@@ -161,9 +159,8 @@ export function DashboardLayout({
           <nav className="p-4 space-y-1 mt-16 lg:mt-0">
             {baseNavItems.map((item) => {
               const Icon = item.icon;
-              // Active if it matches ID, OR if it's "enrollments" and we are on "coursepage"
               const isSectionActive = currentPage === item.id || (item.id === 'enrollments' && currentPage === 'coursepage');
-              
+
               if (item.id === "enrollments") {
                 return (
                   <div key={item.id} className="space-y-1">
@@ -185,7 +182,6 @@ export function DashboardLayout({
                       )}
                     </button>
 
-                    {/* Sub-list for Courses */}
                     {enrollmentsExpanded && (
                       <div className="ml-4 pl-4 border-l-2 border-slate-100 space-y-1">
                         {loadingCourses ? (
@@ -194,9 +190,7 @@ export function DashboardLayout({
                           </div>
                         ) : instructorCourses.length > 0 ? (
                           instructorCourses.map((course) => {
-                            // Highlight if we are on "coursepage" AND this is the selected code
                             const isCourseActive = currentPage === "coursepage" && selectedCourseCode === course.code;
-                            
                             return (
                               <button
                                 key={course.code}
@@ -230,7 +224,6 @@ export function DashboardLayout({
                   onClick={() => {
                     onNavigate(item.id);
                     setSidebarOpen(false);
-                    // Clear course selection if navigating away
                     setSelectedCourseCode(null);
                   }}
                   className={`
@@ -249,8 +242,7 @@ export function DashboardLayout({
             })}
           </nav>
         </aside>
-
-        {/* Overlay for mobile */}
+        
         {sidebarOpen && (
           <div
             className="fixed inset-0 bg-black/50 z-30 lg:hidden"
@@ -258,7 +250,6 @@ export function DashboardLayout({
           />
         )}
 
-        {/* Main Content */}
         <main className="flex-1 p-4 lg:p-8 overflow-auto">
           <div className="max-w-7xl mx-auto">{children}</div>
         </main>

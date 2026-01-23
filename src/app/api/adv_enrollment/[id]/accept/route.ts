@@ -14,7 +14,7 @@ export async function POST(
       `
       UPDATE course_enrollments ce
 SET
-  enrollment_type = 'Regular',
+  enrollment_type = 'REGULAR',
   updated_at = NOW()
 FROM users stu,
      course_offerings co,
