@@ -5,8 +5,8 @@ import { Overview } from "../components/overview";
 import { Programs } from "../components/programs";
 import { Courses } from "../components/Instructor_courses";
 import { Students } from "../components/students";
-import { Instructors } from "../components/instructors";
-import { Enrollments } from "../components/enrollments";
+import { Instructors } from "../components/admin/instructors";
+import { Enrollments } from "../components/student/enrollments";
 import { Attendance } from "../components/attendance";
 import { Analytics } from "../components/analytics";
 

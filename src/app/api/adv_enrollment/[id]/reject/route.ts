@@ -1,7 +1,7 @@
 // app/api/instructor_enroll/[id]/accept/route.ts
 import { NextResponse } from "next/server";
 import { queryWithTimeout } from "@/lib/db";
-import { sendStatusMail } from "@/src/app/lib/email";
+import { sendacadMail } from "@/src/app/lib/acadsmail";
 
 export async function POST(
   req: Request,
@@ -48,7 +48,7 @@ RETURNING
     } = result.rows[0];
 
     // Send email notification
-    await sendStatusMail({
+    await sendacadMail({
       to: student_email,
       author: student_name,
       course: `${course_code} - ${course_title}`,

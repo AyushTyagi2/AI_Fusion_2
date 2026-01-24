@@ -2,9 +2,9 @@
 import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
-import  Courses  from "../../components/Instructor_courses";
+import  Courses  from "../../components/instructor/Instructor_courses";
 import { Students } from "../../components/students";
-import  Enrollments  from "../../components/instructors_enrollment";
+import  Enrollments  from "../../components/instructor/instructors_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 
@@ -60,7 +60,6 @@ export default function App() {
     <DashboardLayout
       currentPage={currentPage}
       onNavigate={handleNavigate}
-      onLogout={handleLogout}
     >
       {renderPage()}
     </DashboardLayout>

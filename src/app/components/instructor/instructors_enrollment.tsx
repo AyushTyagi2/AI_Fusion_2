@@ -1,15 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
-import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
+} from "../ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Search, GraduationCap, Loader2, Check, X, Calendar, User, BookOpen } from "lucide-react";
 
 interface Enrollment {
@@ -26,7 +26,8 @@ interface Enrollment {
 
 function getInstructorId() {
   if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("loginId");
+  const input = sessionStorage.getItem("loginId");
+  return input ? input.toUpperCase() : null;
 }
 
 export default function Enrollments() {
