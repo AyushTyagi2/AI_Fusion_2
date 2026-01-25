@@ -1,6 +1,6 @@
 "use client"
 
-import { Card } from "./ui/card";
+import { Card } from "../ui/card";
 import { useEffect, useState } from "react";
 import {
   GraduationCap,
@@ -71,7 +71,7 @@ const recentActivity = [
 ];
 
 
-export function Student() {
+export function Students() {
   const [events, setEvents] = useState<CalendarEvent[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)

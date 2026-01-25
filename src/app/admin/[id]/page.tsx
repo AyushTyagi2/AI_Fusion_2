@@ -4,7 +4,7 @@ import { DashboardLayout } from "../../components/dashboard-layout";
 import { Overview } from "../../components/admin/[id]/admin";
 import { Programs } from "../../components/admin/[id]/programs";
 import  Courses  from "../../components/admin/[id]/courses";
-import Students  from "../../components/admin/[id]/students";
+import Students  from "../../components/admin/[id]/admin_students";
 import { Instructors } from "../../components/admin/[id]/instructors";
 import  Enrollments  from "../../components/admin/[id]/enrollments";
 import { Attendance } from "../../components/attendance";
