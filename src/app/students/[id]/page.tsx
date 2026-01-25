@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
-import { Student } from "../../components/student";
+import { Student } from "../../components/student/student";
 import  Courses  from "../../components/student/student_courses";
 import  Enrollments  from "../../components/student/enrollments";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 import TimetablePage from "../../components/timetable";
-import { Students } from "../../components/admin/[id]/students";
+import  Students  from "../../components/student/students";
 type Page =
   | "overview"
   | "courses" 

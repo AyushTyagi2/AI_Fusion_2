@@ -1,17 +1,17 @@
 import { useState  , useEffect } from "react";
-import { Button } from "../../ui/button";
-import { Input } from "../../ui/input";
-import { Label } from "../../ui/label";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../../ui/select";
-import { Card } from "../../ui/card";
+} from "../ui/select";
+import { Card } from "../ui/card";
 import { Users, Mail, Phone, MapPin, Calendar, GraduationCap, UserCircle, Hash, Building2 } from "lucide-react";
-import { Badge } from "../../ui/badge";
+import { Badge } from "../ui/badge";
 
 export default function StudentRegistration() {
 
