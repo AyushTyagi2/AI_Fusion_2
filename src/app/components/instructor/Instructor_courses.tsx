@@ -41,10 +41,10 @@ interface Course {
   description: string | null;
 }
 
-function getStudentId() {
-  if (typeof window === "undefined") return null;
-  return sessionStorage.getItem("studentId") || "2023-CS-001";
+function getInstructorId() {
+  return sessionStorage.getItem("loginId") || "advisor1";
 }
+
 
 function getCurrentSemester() {
   const now = new Date();
@@ -65,74 +65,8 @@ export default function Courses() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState<Partial<Course>>({});
   
-  const handleEnrollmentType = async (
-    course: Course,
-    enrollmentType: string
-  ) => {
-    try {
-      const studentId = getStudentId();
-      const { semester, year } = getCurrentSemester();
-      
-      // Map enrollment types to categories
-      const categoryMap: { [key: string]: string } = {
-        "credit": "Credit",
-        "credit-minor": "Credit for Minor",
-        "credit-concentration": "Credit for Concentration",
-        "audit": "Audit"
-      };
-
-      const enrollmentData = {
-        studentId,
-        studentName: "John Doe", // You should get this from auth/session
-        courseCode: course.code,
-        courseName: course.name,
-        semester,
-        year,
-        enrollmentDate: new Date().toISOString().split("T")[0],
-        status: "Active",
-        courseType: categoryMap[enrollmentType] || "Credit",
-        credits: course.credits
-      };
-
-      // Store in localStorage to be picked up by Enrollments component
-      const existingEnrollments = JSON.parse(
-        localStorage.getItem("enrollments") || "[]"
-      );
-      
-      const newEnrollment = {
-        id: Date.now().toString(),
-        ...enrollmentData
-      };
-      
-      existingEnrollments.push(newEnrollment);
-      localStorage.setItem("enrollments", JSON.stringify(existingEnrollments));
-
-      // Trigger custom event so Enrollments component can update
-      window.dispatchEvent(new CustomEvent("enrollmentAdded", { 
-        detail: newEnrollment 
-      }));
-
-      // Also try API call
-      const res = await fetch("/api/enroll", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseCode: course.code,
-          enrollmentType
-        }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        console.log("Enrollment:", data);
-      }
-
-      alert(`Enrollment successful ✅\nCourse: ${course.code}\nType: ${categoryMap[enrollmentType]}`);
-    } catch (err: any) {
-      alert(err.message);
-      console.error(err);
-    }
-  };
+  
+const [fetchedCourse, setFetchedCourse] = useState<Course | null>(null);
 
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
@@ -150,6 +84,19 @@ export default function Courses() {
     setFormData({});
     setDialogOpen(true);
   };
+const handleFetch = async () => {
+  try {
+    const res = await fetch(`/api/course_by_code?code=${formData.code}`);
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.error);
+
+    setFetchedCourse(data);
+  } catch (err: any) {
+    alert(err.message);
+    setFetchedCourse(null);
+  }
+};
 
   const handleEdit = (course: Course) => {
     setEditingCourse(course);
@@ -163,59 +110,58 @@ export default function Courses() {
     }
   };
 
-  useEffect(() => {
-    async function fetchCourses() {
-      try {
-        const res = await fetch("/api/courses");
-        const data = await res.json();
-        console.log("API data:", data);
-        setCourses(data);
-      } catch (err) {
-        console.error("Failed to load courses", err);
-      }
-    }
+ useEffect(() => {
+  async function fetchCourses() {
+    try {
+      const instructorId = getInstructorId();
 
-    fetchCourses();
-  }, []);
+      const res = await fetch(
+        `/api/instructor_courses?instructorId=${encodeURIComponent(instructorId)}`
+      );
+
+      const data = await res.json();
+      console.log("API data:", data);
+      setCourses(data);
+    } catch (err) {
+      console.error("Failed to load courses", err);
+    }
+  }
+
+  fetchCourses();
+}, []);
+
 
   const handleSave = async () => {
-    try {
-      if (editingCourse) {
-        alert("Edit coming next");
-        return;
-      }
+  try {
+    const instructorId = getInstructorId();
 
-      const payload = {
-        code: formData.code,
-        name: formData.name,
-        credits: formData.credits,
-        department: formData.department,
-        semester: formData.semester,
-        description: formData.description,
-      };
+    const res = await fetch("/api/instructor/create_course_instructor", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        courseCode: formData.code,
+        instructorId
+      }),
+    });
 
-      const res = await fetch("/api/create_course", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
-
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error || "Failed to create course");
-      }
-
-      const refresh = await fetch("/api/courses");
-      const data = await refresh.json();
-      setCourses(Array.isArray(data) ? data : []);
-
-      setDialogOpen(false);
-    } catch (err: any) {
-      alert(err.message);
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error);
     }
-  };
+
+    // Reload instructor courses
+    const refresh = await fetch(
+      `/api/instructor_courses?instructorId=${encodeURIComponent(instructorId)}`
+    );
+    const data = await refresh.json();
+    setCourses(data);
+
+    setDialogOpen(false);
+  } catch (err: any) {
+    alert(err.message);
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-green-50 p-6">
@@ -398,121 +344,121 @@ export default function Courses() {
         )}
 
         {/* Add/Edit Dialog */}
-        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle className="text-2xl">
-                {editingCourse ? "Edit Course" : "Add New Course"}
-              </DialogTitle>
-            </DialogHeader>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="code">Course Code</Label>
+        {/* Add/Edit Dialog */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">
+              {editingCourse ? "Edit Course" : "Add New Course"}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6 py-4">
+            {/* Course Code Input with Fetch */}
+            <div className="space-y-2">
+              <Label htmlFor="courseCode" className="text-sm font-medium">
+                Course Code
+              </Label>
+              <div className="flex gap-2">
                 <Input
-                  id="code"
+                  id="courseCode"
                   value={formData.code || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, code: e.target.value })
-                  }
-                  placeholder="e.g., CS101"
+                  onChange={(e) => setFormData({ code: e.target.value.toUpperCase() })}
+                  placeholder="e.g. CS204, MATH101"
+                  className="flex-1"
                 />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="name">Course Name</Label>
-                <Input
-                  id="name"
-                  value={formData.name || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  placeholder="e.g., Introduction to Programming"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="credits">Credits</Label>
-                <Input
-                  id="credits"
-                  type="number"
-                  value={formData.credits || ""}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      credits: parseInt(e.target.value) || 0,
-                    })
-                  }
-                  placeholder="e.g., 4"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="type">Course Type</Label>
-                <Select
-                  value={formData.type}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, type: value })
-                  }
+                <Button 
+                  onClick={handleFetch}
+                  variant="outline"
+                  className="shrink-0"
+                  disabled={!formData.code}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select type" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-black">
-                    <SelectItem value="Mandatory">Mandatory</SelectItem>
-                    <SelectItem value="Elective">Elective</SelectItem>
-                  </SelectContent>
-                </Select>
+                  <Search className="w-4 h-4 mr-2" />
+                  Fetch
+                </Button>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="semester">Semester</Label>
-                <Select
-                  value={formData.semester || undefined}
-                  onValueChange={(value) =>
-                    setFormData({ ...formData, semester: value })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select semester" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-black">
-                    <SelectItem value="Fall">I</SelectItem>
-                    <SelectItem value="Spring">II</SelectItem>
-                    <SelectItem value="Summer">Summer</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="department">Department</Label>
-                <Input
-                  id="department"
-                  value={formData.department || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, department: e.target.value })
-                  }
-                  placeholder="e.g., Computer Science"
-                />
-              </div>
-              <div className="md:col-span-2 space-y-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                  id="description"
-                  value={formData.description || ""}
-                  onChange={(e) =>
-                    setFormData({ ...formData, description: e.target.value })
-                  }
-                  placeholder="Course description..."
-                  rows={3}
-                />
-              </div>
+              <p className="text-xs text-gray-500">
+                Enter a course code and click Fetch to retrieve course details
+              </p>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>
-                Cancel
-              </Button>
-              <Button onClick={handleSave} className="bg-green-600 hover:bg-green-700">
-                {editingCourse ? "Update" : "Create"}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+
+            {/* Fetched Course Preview */}
+            {fetchedCourse && (
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-blue-900 text-lg">
+                      {fetchedCourse.name}
+                    </h3>
+                    <p className="text-sm text-blue-700 mt-1">
+                      {fetchedCourse.code}
+                    </p>
+                  </div>
+                  <Badge variant="secondary" className="shrink-0">
+                    {fetchedCourse.credits} Credits
+                  </Badge>
+                </div>
+                
+                {fetchedCourse.department && (
+                  <div className="flex items-center text-sm text-blue-800">
+                    <Building2 className="w-4 h-4 mr-2" />
+                    {fetchedCourse.department}
+                  </div>
+                )}
+                
+                {fetchedCourse.semester && (
+                  <div className="flex items-center text-sm text-blue-800">
+                    <Calendar className="w-4 h-4 mr-2" />
+                    Semester {fetchedCourse.semester}
+                  </div>
+                )}
+                
+                {fetchedCourse.type && (
+                  <Badge variant="outline" className="text-blue-700 border-blue-300">
+                    {fetchedCourse.type}
+                  </Badge>
+                )}
+                
+                {fetchedCourse.description && (
+                  <p className="text-sm text-blue-800 mt-2 pt-2 border-t border-blue-200">
+                    {fetchedCourse.description}
+                  </p>
+                )}
+              </div>
+            )}
+            
+            {/* No Results Message */}
+            {formData.code && !fetchedCourse && (
+              <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+                <BookOpen className="w-8 h-8 mx-auto text-gray-400 mb-2" />
+                <p className="text-sm text-gray-600">
+                  Click "Fetch" to search for this course
+                </p>
+              </div>
+            )}
+          </div>
+
+          <DialogFooter className="gap-2">
+            <Button 
+              variant="outline" 
+              onClick={() => {
+                setDialogOpen(false);
+                setFetchedCourse(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleSave}
+              disabled={!fetchedCourse}
+              className="min-w-[100px]"
+            >
+              {editingCourse ? "Update Course" : "Add Course"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+           </div>
     </div>
   );
 }

@@ -1,130 +1,109 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { verifyJWT } from "@/lib/jwt";
 import { queryWithTimeout } from "@/lib/db";
+// Normalize UI values → DB codes
+const statusMap: Record<string, string> = {
+  "Active": "AC",
+  "Draft": "DR",
+  "Archived": "AR",
+  "Obsolete": "OB",
+  "AC": "AC",
+  "DR": "DR",
+  "AR": "AR",
+  "OB": "OB"
+};
+
+const frequencyMap: Record<string, string> = {
+  "Even Semester": "S",
+  "Odd Semester": "O",
+  "Every Semester": "E",
+  "Annual": "A",
+  "S": "S",
+  "O": "O",
+  "E": "E",
+  "A": "A"
+};
+
 
 export async function POST(req: Request) {
   try {
-    const {
-      code,
-      name,
-      credits,
-      type,
-      semester,
-      department,
-      description,
-      prerequisites,
-    } = await req.json();
+    const body = await req.json();
+    
+const code = body.code;
+const title = body.name;
+const ltp = body.ltp;
+const credits = Number(body.credits);
+const author_id = body.author_id ? Number(body.author_id) : null;
+const has_lab = Boolean(body.has_lab);
+const prerequisites = body.prerequisites || null;
+const objectives = body.objectives || null;
+const created_by = body.created_by || "ui";
+console.log("RAW payload:", body);
 
-    // 1️⃣ Validate required fields
-    if (!code || !name || !credits || !type || !semester || !department) {
+// Normalize enum-like fields
+const status = statusMap[body.status] || body.status;
+const frequency = frequencyMap[body.frequency] || body.frequency;
+
+console.log("NORMALIZED:", { code, title, ltp, credits, status, frequency });
+
+    // Validate required fields
+    if (!code || !title || !credits || !ltp || !status || !frequency) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        { error: "Missing required fields: code, title, credits, ltp, status, frequency" },
         { status: 400 }
       );
     }
 
-    // 2️⃣ Authenticate user
-    const token = (await cookies()).get("auth")?.value;
-    if (!token) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const payload = verifyJWT(token);
-    const userId = payload.sub;
-
-    // 3️⃣ Verify user is advisor/admin
-    const userResult = await queryWithTimeout(
-      `SELECT role FROM users WHERE id = $1`,
-      [userId]
-    );
-
-    if (userResult.rowCount === 0) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    const userRole = userResult.rows[0].role;
-    if (!["advisor", "admin"].includes(userRole)) {
-      return NextResponse.json(
-        { error: "Only advisors and admins can create courses" },
-        { status: 403 }
-      );
-    }
-
-    // 4️⃣ Check if course code already exists
-    const existingCourse = await queryWithTimeout(
-      `SELECT id FROM courses WHERE code = $1`,
-      [code.toUpperCase()]
-    );
-
-    if (existingCourse.rowCount > 0) {
-      return NextResponse.json(
-        { error: "Course code already exists" },
-        { status: 409 }
-      );
-    }
-
-    // 5️⃣ Insert course
+    // Insert into courses table
     const courseResult = await queryWithTimeout(
-      `INSERT INTO courses (
-        code,
-        name,
-        credits,
-        type,
-        semester,
-        department,
-        description,
-        prerequisites,
-        status,
+      `
+      INSERT INTO courses (
+        code, title, ltp, status, author_id,
+        frequency, has_lab, credits,
+        prerequisites, objectives,
         created_by
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'AC', $9)
-      RETURNING id, code, name, credits;
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      RETURNING id, code, title;
       `,
       [
-        code.toUpperCase(),    // $1
-        name,                  // $2
-        parseFloat(credits),   // $3
-        type,                  // $4
-        semester,              // $5
-        department,            // $6
-        description || null,   // $7
-        prerequisites || null, // $8
-        userId,                // $9 created_by
+        code,
+        title,
+        ltp,
+        status,
+        author_id || null,
+        frequency,
+        has_lab || false,
+        credits,
+        prerequisites || null,
+        objectives || null,
+        created_by || "ui",
       ]
     );
 
-    if (courseResult.rowCount === 0) {
-      return NextResponse.json(
-        { error: "Failed to create course" },
-        { status: 500 }
-      );
-    }
+    const course = courseResult.rows[0];
 
     return NextResponse.json(
-      {
-        message: "Course created successfully",
-        course: {
-          id: courseResult.rows[0].id,
-          code: courseResult.rows[0].code,
-          name: courseResult.rows[0].name,
-          credits: courseResult.rows[0].credits,
-        },
+      { 
+        id: course.id,
+        code: course.code,
+        title: course.title,
+        message: "Course created successfully"
       },
       { status: 201 }
     );
   } catch (err: any) {
-    // Unique constraint violation
+    console.error("Error creating course:", err);
+    
+    // Handle unique constraint violations
     if (err.code === "23505") {
       return NextResponse.json(
-        { error: "Course code already exists" },
+        { error: "A course with this code already exists" },
         { status: 409 }
       );
     }
-
-    console.error("Create course error:", err);
+    
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: err.message || "Failed to create course" },
       { status: 500 }
     );
   }
