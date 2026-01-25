@@ -51,9 +51,9 @@ function getCurrentSemester() {
   const month = now.getMonth() + 1;
   const year = now.getFullYear();
   
-  if (month >= 1 && month <= 5) return { semester: "Spring", year };
-  if (month >= 6 && month <= 7) return { semester: "Summer", year };
-  return { semester: "Fall", year };
+  if (month >= 1 && month <= 5) return { semester: "I", year };
+  if (month >= 6 && month <= 7) return { semester: "II", year };
+  return { semester: "Summer", year };
 }
 
 export default function Courses() {
@@ -283,8 +283,8 @@ export default function Courses() {
 
             <SelectContent className="bg-white text-slate-900">
             <SelectItem value="all">All Semesters</SelectItem>
-            <SelectItem value="Fall">Fall</SelectItem>
-            <SelectItem value="Spring">Spring</SelectItem>
+            <SelectItem value="I">I</SelectItem>
+            <SelectItem value="II">II</SelectItem>
             <SelectItem value="Summer">Summer</SelectItem>
             </SelectContent>
             </Select>
@@ -454,7 +454,7 @@ export default function Courses() {
                   <SelectTrigger>
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
-                  <SelectContent>
+                  <SelectContent className="bg-black">
                     <SelectItem value="Mandatory">Mandatory</SelectItem>
                     <SelectItem value="Elective">Elective</SelectItem>
                   </SelectContent>
@@ -471,9 +471,9 @@ export default function Courses() {
                   <SelectTrigger>
                     <SelectValue placeholder="Select semester" />
                   </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Fall">Fall</SelectItem>
-                    <SelectItem value="Spring">Spring</SelectItem>
+                  <SelectContent className="bg-black">
+                    <SelectItem value="Fall">I</SelectItem>
+                    <SelectItem value="Spring">II</SelectItem>
                     <SelectItem value="Summer">Summer</SelectItem>
                   </SelectContent>
                 </Select>

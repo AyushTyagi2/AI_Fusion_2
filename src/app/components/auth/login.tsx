@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
-import { Button } from "./ui/button";
-import { Input } from "./ui/input";
+import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 import { GraduationCap, HelpCircle, Lock, Mail, ShieldCheck, AlertCircle, Clock } from "lucide-react";
 
 interface LoginProps {
@@ -26,6 +26,7 @@ export function isFacultyAdvisorLoginId(loginId: string): boolean {
 export function isInstructorLoginId(loginId: string): boolean {
   return /^ins[0-9]{3}$/i.test(loginId);
 }
+
 
 export function Login({ onLogin }: LoginProps) {
   const [loginId, setLoginId] = useState("");
@@ -104,16 +105,20 @@ export function Login({ onLogin }: LoginProps) {
       console.log("normalizedloginId", normalizeLoginId);
 
       sessionStorage.setItem("loginId", normalizedLoginId);
+
       const me = await fetch("/api/me").then((r) => r.json());
 
-      if (isStudentLoginId(normalizedLoginId)) {
+      if (me.role == 'STU') {
         window.location.href = `/students/${me.uuid}`;
-      } else if (isFacultyAdvisorLoginId(normalizedLoginId)) {
+      } else if (me.role == 'FAC' && isFacultyAdvisorLoginId(normalizedLoginId)) {
         window.location.href = `/faculty_advisor/${me.uuid}`;
-      } else if (isInstructorLoginId(normalizedLoginId)) {
+      } else if (me.role == 'FAC' && isInstructorLoginId(normalizedLoginId)) {
         window.location.href = `/instructor/${me.uuid}`;
-      } else {
-        setError("Unknown user role");
+      } else if(me.role == 'ADM'){
+        window.location.href = `/admin/${me.uuid}`;  
+      } 
+      else {
+        setError(`${me.role} is an Unknown user role`);
       }
     } catch (err) {
       setError("Verification failed. Please try again.");
@@ -143,14 +148,17 @@ export function Login({ onLogin }: LoginProps) {
       sessionStorage.setItem("loginId", normalizedLoginId);
       const me = await fetch("/api/me").then((r) => r.json());
 
-      if (isStudentLoginId(normalizedLoginId)) {
+      if (me.role == 'STU') {
         window.location.href = `/students/${me.uuid}`;
-      } else if (isFacultyAdvisorLoginId(normalizedLoginId)) {
+      } else if (me.role == 'FAC' && isFacultyAdvisorLoginId(normalizedLoginId)) {
         window.location.href = `/faculty_advisor/${me.uuid}`;
-      } else if (isInstructorLoginId(normalizedLoginId)) {
+      } else if (me.role == 'FAC' && isInstructorLoginId(normalizedLoginId)) {
         window.location.href = `/instructor/${me.uuid}`;
-      } else {
-        setError("Unknown user role");
+      } else if(me.role == 'ADM'){
+        window.location.href = `/admin/${me.uuid}`;  
+      } 
+      else {
+        setError(`${me.role} is an Unknown user role`);
       }
     } catch (err) {
       setError("Login failed. Please try again.");

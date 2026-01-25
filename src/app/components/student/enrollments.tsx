@@ -205,7 +205,7 @@ export default function Enrollments() {
             ltp: ltp,
             extractedCredits: credits,
             grade: grade,
-            status: item.status,
+            status: item.enrollment_type,
             semester: `${year}-${semester}`
           });
           
@@ -218,7 +218,7 @@ export default function Enrollments() {
             semester,
             year,
             enrollmentDate: item.enrollmentDate,
-            status: item.status || 'Active',
+            status: item.enrollment_type || 'Active',
             grade: grade,
             courseType: 'Credit',
             ltp: ltp,
@@ -481,7 +481,7 @@ export default function Enrollments() {
                               {enrollment.grade || '-'}
                             </TableCell>
                             <TableCell className="text-center">
-                              {enrollment.status === 'ACTIVE' && (
+                              {enrollment.status && (
                                 <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
                                   <SelectTrigger className="w-28 h-8 text-xs border-slate-300 bg-black">
                                     <SelectValue placeholder="Action" />

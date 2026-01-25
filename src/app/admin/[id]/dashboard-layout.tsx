@@ -15,12 +15,11 @@ import {
   Home,
 } from "lucide-react";
 import { Button } from "../../components/ui/button";
-
+import { useRouter } from "next/navigation";
 interface DashboardLayoutProps {
   children: ReactNode;
   currentPage: string;
   onNavigate: (page: string) => void;
-  onLogout: () => void;
 }
 
 const navItems = [
@@ -38,11 +37,18 @@ export function DashboardLayout({
   children,
   currentPage,
   onNavigate,
-  onLogout,
 }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  return (
+ const router = useRouter();
+  async function onLogout(){
+    await fetch("/api/auth/logout", {
+      method:"POST",
+      credentials:"include"
+    });
+    router.push("/");
+  }
+   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">

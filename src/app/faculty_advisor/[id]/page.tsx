@@ -3,11 +3,11 @@ import { useState } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
 import Courses  from "../../components/instructor/Instructor_courses";
-import { Instructors } from "../../components/admin/instructors";
+import { Instructors } from "../../components/admin/[id]/instructors";
 import  Enrollments  from "../../components/advisor/adv_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
-import CoursePage from "../../components/coursepage";
+import CoursePage from "../../components/instructor/coursepage";
 
 type Page =
   | "overview"
