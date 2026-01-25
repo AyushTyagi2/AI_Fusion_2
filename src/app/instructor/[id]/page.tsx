@@ -4,10 +4,10 @@ import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
 import Courses from "../../components/instructor/Instructor_courses";
 //import { Instructors } from "../../components/admin/instructors";
-import Enrollments from "../../components/advisor/adv_enrollment";
+import Enrollments from "../../components/instructor/instructors_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
-import CoursePage from "../../components/advisor/coursepage";
+import CoursePage from "../../components/instructor/coursepage";
 
 type Page =
   | "overview"

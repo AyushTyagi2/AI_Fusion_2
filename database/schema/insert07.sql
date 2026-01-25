@@ -82,3 +82,33 @@ SELECT
  FROM course_offerings co
  JOIN courses c ON c.id = co.course_id
  JOIN users u ON u.login_id = 'INS001';
+
+
+    SELECT 
+          ce.id                      AS "enrollmentId",
+          stu.login_id               AS "studentId",
+          CONCAT(stu.first_name, ' ', stu.last_name) AS "studentName",
+          c.code                     AS "courseCode",
+          c.title                    AS "courseName",
+          co.acad_session            AS "semester",
+          ce.enrolled_at::date       AS "enrollmentDate",
+          ce.enrollment_type         AS "enrollmentType",
+          ce.enrollment_status       AS "status"
+      FROM course_instructors ci
+      JOIN users ins
+        ON ins.id = ci.instructor_id
+      JOIN course_offerings co
+        ON co.id = ci.offering_id
+      JOIN courses c
+        ON c.id = co.course_id
+      JOIN course_enrollments ce
+        ON ce.course_offering_id = co.id
+      JOIN users stu
+        ON stu.id = ce.student_id
+      WHERE
+          ins.login_id = 'INS001'
+          AND ce.enrollment_type = 'INSAPPROVAL'
+          AND ce.is_deleted = FALSE
+          AND ci.is_deleted = FALSE
+          AND co.is_deleted = FALSE
+      ORDER BY ce.enrolled_at DESC;
