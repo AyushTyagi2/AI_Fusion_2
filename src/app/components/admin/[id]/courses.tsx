@@ -178,7 +178,7 @@ export default function CoursesPage() {
         created_by: formData.created_by ? parseInt(formData.created_by) : null,
       };
 
-      const res = await fetch("/api/create_course", {
+      const res = await fetch("/api/create_course_admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -291,8 +291,8 @@ export default function CoursesPage() {
 
           {/* Row 1: Code & name */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+            <div className="space-y-2 text-black">
+              <label className=" text-black block text-sm font-semibold">
                 Course Code *
               </label>
               <input
@@ -313,8 +313,8 @@ export default function CoursesPage() {
               )}
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+            <div className="space-y-2 text-black">
+              <label className="block text-sm font-semibold text-black">
                 Course name *
               </label>
               <input
@@ -336,36 +336,35 @@ export default function CoursesPage() {
 
           {/* Row 2: LTP & Credits */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
-                LTP Structure *
-              </label>
-              <select
-                value={formData.ltp}
-                onChange={(e) => handleInputChange("ltp", e.target.value)}
-                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 transition ${
-                  errors.ltp
-                    ? "border-red-500 focus:ring-red-500"
-                    : "border-slate-300 focus:ring-green-500"
-                }`}
-              >
-                <option value="">Select LTP</option>
-                {COURSE_TYPES.map((type) => (
-                  <option key={type.value} value={type.value}>
-                    {type.label}
-                  </option>
-                ))}
-              </select>
-              {errors.ltp && (
-                <p className="text-sm text-red-600">{errors.ltp}</p>
-              )}
-              <p className="text-xs text-slate-500">
-                Lecture-Tutorial-Practical hours
-              </p>
-            </div>
+            <div className="space-y-2 text-black">
+  <label className="block text-sm font-semibold text-black">
+    LTP Structure *
+  </label>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+  <input
+    type="text"
+    value={formData.ltp || ""}
+    onChange={(e) => handleInputChange("ltp", e.target.value)}
+    placeholder="e.g. 3-1-0 or 3-0-1"
+    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 transition ${
+      errors.ltp
+        ? "border-red-500 focus:ring-red-500"
+        : "border-slate-300 focus:ring-green-500"
+    }`}
+  />
+
+  {errors.ltp && (
+    <p className="text-sm text-red-600">{errors.ltp}</p>
+  )}
+
+  <p className="text-xs text-slate-500">
+    Enter as Lecture-Tutorial-Practical (e.g., 3-1-0, 3-0-2)
+  </p>
+</div>
+
+
+            <div className="space-y-2 text-black">
+              <label className="block text-sm font-semibold text-black">
                 Credits *
               </label>
               <input
@@ -389,8 +388,8 @@ export default function CoursesPage() {
 
           {/* Row 3: Status & Frequency */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+            <div className="space-y-2 text-black">
+              <label className="block text-sm font-semibold text-black">
                 Status *
               </label>
               <select
@@ -413,8 +412,8 @@ export default function CoursesPage() {
               )}
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+            <div className="space-y-2 text-black">
+              <label className="block text-sm font-semibold text-black">
                 Frequency *
               </label>
               <select
@@ -441,8 +440,8 @@ export default function CoursesPage() {
 
           {/* Row 4: Author ID & Created By */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+            <div className="space-y-2 text-black">
+              <label className="block text-sm font-semibold text-black">
                 Author ID
               </label>
               <input
@@ -457,8 +456,8 @@ export default function CoursesPage() {
               </p>
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-sm font-semibold text-slate-700">
+            <div className="space-y-2 text-black">
+              <label className="block text-sm font-semibold text-black">
                 Created By
               </label>
               <input
@@ -475,7 +474,7 @@ export default function CoursesPage() {
           </div>
 
           {/* Has Lab Checkbox */}
-          <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-lg border border-slate-200">
+          <div className="flex items-center gap-3 p-4 bg-slate-50 rounded-lg border border-slate-200 ">
             <input
               type="checkbox"
               id="has_lab"
@@ -490,8 +489,8 @@ export default function CoursesPage() {
           </div>
 
           {/* Prerequisites */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-700">
+          <div className="space-y-2 text-black">
+            <label className="block text-sm font-semibold text-black">
               Prerequisites
             </label>
             <input
@@ -503,14 +502,14 @@ export default function CoursesPage() {
               placeholder="e.g., CS101, CS203"
               className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 transition"
             />
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 text-black">
               Comma-separated course codes
             </p>
           </div>
 
           {/* Objectives */}
-          <div className="space-y-2">
-            <label className="block text-sm font-semibold text-slate-700">
+          <div className="space-y-2 text-black">
+            <label className="block text-sm font-semibold text-black">
               Course Objectives
             </label>
             <textarea
@@ -520,7 +519,7 @@ export default function CoursesPage() {
               }
               placeholder="Enter course objectives and learning outcomes..."
               rows={4}
-              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 transition"
+              className="w-full px-4 py-2 border text-black border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 transition"
             />
           </div>
 

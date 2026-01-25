@@ -84,3 +84,29 @@ WHERE
     AND ce.is_deleted = FALSE
     AND co.is_deleted = FALSE
 ORDER BY ce.enrolled_at DESC;
+
+SELECT
+    c.id,
+    c.code,
+    c.title                      AS name,
+    c.credits,
+    cc.category                  AS type,
+    co.acad_session              AS semester,
+    co.dept_name                 AS department,
+    c.objectives                 AS description,
+    co.id                        AS offering_id
+FROM users u
+JOIN course_instructors ci
+     ON ci.instructor_id = u.id
+    AND ci.is_deleted = FALSE
+JOIN course_offerings co
+     ON co.id = ci.offering_id
+    AND co.is_deleted = FALSE
+JOIN courses c
+     ON c.id = co.course_id
+    AND c.is_deleted = FALSE
+LEFT JOIN course_categories cc
+     ON cc.offering_id = co.id
+    AND cc.is_deleted = FALSE
+WHERE u.login_id = $1
+ORDER BY c.code;
