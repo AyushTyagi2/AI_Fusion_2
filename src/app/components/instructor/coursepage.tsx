@@ -8,7 +8,6 @@ import {
   Check, 
   X, 
   Calendar, 
-  Clock, 
   User, 
   Hash,
   Search,
@@ -40,38 +39,45 @@ interface Enrollment {
   status: string;
 }
 
-export default function CoursePage() {
-  const [course, setCourse] = useState<{ code: string; name: string } | null>(null);
+// NEW: Accept course data via props
+interface CoursePageProps {
+  courseData: { code: string; name: string } | null;
+}
+
+export default function CoursePage({ courseData }: CoursePageProps) {
   const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
 
-  // --- Search, Sort, Filter ---
+  // Search, Sort, Filter
   const [searchTerm, setSearchTerm] = useState("");
   const [sortOption, setSortOption] = useState("date-desc");
   const [filterStatus, setFilterStatus] = useState("all");
 
-  // --- NEW: Selection State ---
+  // Selection
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
+  // NEW: useEffect depends on courseData.code
   useEffect(() => {
-    const code = sessionStorage.getItem("currentCourseCode");
-    const name = sessionStorage.getItem("currentCourseName");
-    const instructorId = sessionStorage.getItem("loginId");
-
-    if (code && name) {
-      setCourse({ code, name });
-      if (instructorId) {
-        fetchCourseEnrollments(instructorId, code);
-      }
-    } else {
+    if (!courseData?.code) {
       setLoading(false);
+      return;
     }
-  }, []);
+
+    const instructorId = sessionStorage.getItem("loginId");
+    if (instructorId) {
+      fetchCourseEnrollments(instructorId, courseData.code);
+    }
+  }, [courseData?.code]); // <-- This dependency is the key fix!
 
   async function fetchCourseEnrollments(instructorId: string, currentCourseCode: string) {
     try {
       setLoading(true);
+      // Clean up previous state when switching courses
+      setEnrollments([]); 
+      setSelectedIds(new Set());
+      setSearchTerm("");
+
       const res = await fetch(`/api/instructor_enroll?instructorId=${instructorId}`);
       if (!res.ok) throw new Error("Failed to fetch enrollments");
       const data = await res.json();
@@ -123,31 +129,23 @@ export default function CoursePage() {
   }, [enrollments, searchTerm, sortOption, filterStatus]);
 
   // --- Selection Logic ---
-
-  // Select/Deselect all visible items
   const toggleSelectAll = () => {
     if (selectedIds.size === filteredAndSortedEnrollments.length && filteredAndSortedEnrollments.length > 0) {
-      setSelectedIds(new Set()); // Deselect all
+      setSelectedIds(new Set());
     } else {
       const allIds = new Set(filteredAndSortedEnrollments.map(e => e.enrollmentId));
-      setSelectedIds(allIds); // Select all visible
+      setSelectedIds(allIds);
     }
   };
 
-  // Toggle single item
   const toggleSelectOne = (id: string) => {
     const newSet = new Set(selectedIds);
-    if (newSet.has(id)) {
-      newSet.delete(id);
-    } else {
-      newSet.add(id);
-    }
+    if (newSet.has(id)) newSet.delete(id);
+    else newSet.add(id);
     setSelectedIds(newSet);
   };
 
   // --- Action Logic ---
-
-  // Single Action
   const handleAction = async (enrollmentId: string, action: 'accept' | 'reject') => {
     setProcessingIds(prev => new Set(prev).add(enrollmentId));
     try {
@@ -174,15 +172,11 @@ export default function CoursePage() {
     }
   };
 
-  // Bulk Action
   const handleBulkAction = async (action: 'accept' | 'reject') => {
     if (selectedIds.size === 0) return;
-
-    // Add all selected to processing
     setProcessingIds(prev => new Set([...prev, ...selectedIds]));
 
     try {
-      // Create an array of fetch promises
       const promises = Array.from(selectedIds).map(id => 
         fetch(`/api/instructor_enroll/${id}/${action}`, { method: 'POST' })
           .then(res => {
@@ -191,10 +185,7 @@ export default function CoursePage() {
           })
       );
 
-      // Wait for all to finish (or fail)
       const results = await Promise.allSettled(promises);
-
-      // Identify successful IDs to remove them from UI
       const successfulIds = new Set<string>();
       results.forEach(result => {
         if (result.status === 'fulfilled') {
@@ -202,20 +193,15 @@ export default function CoursePage() {
         }
       });
 
-      // Update State
       setEnrollments(prev => prev.filter(e => !successfulIds.has(e.enrollmentId)));
-      setSelectedIds(new Set()); // Clear selection
+      setSelectedIds(new Set()); 
       
     } catch (err) {
       console.error("Bulk action error", err);
     } finally {
-      // Clear processing IDs
       setProcessingIds(new Set());
     }
   };
-
-
-  // --- Render ---
 
   if (loading) {
     return (
@@ -225,7 +211,8 @@ export default function CoursePage() {
     );
   }
 
-  if (!course) {
+  // Check props instead of local state
+  if (!courseData) {
     return (
       <div className="flex flex-col items-center justify-center h-[50vh] text-slate-500">
         <AlertCircle className="size-12 mb-4 text-slate-300" />
@@ -239,8 +226,6 @@ export default function CoursePage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      
-      {/* Course Header */}
       <div className="bg-white rounded-lg shadow-sm p-6 border border-slate-200">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
@@ -250,19 +235,18 @@ export default function CoursePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
-                  {course.code}
+                  {courseData.code}
                 </h1>
                 <span className="bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded-full font-medium border border-indigo-200">
                   {enrollments.length} Requests
                 </span>
               </div>
-              <p className="text-slate-600 font-medium">{course.name}</p>
+              <p className="text-slate-600 font-medium">{courseData.name}</p>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Toolbar: Search, Sort, Filter */}
       <div className="flex flex-col md:flex-row gap-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
@@ -303,7 +287,6 @@ export default function CoursePage() {
         </div>
       </div>
 
-      {/* Bulk Actions Bar (Only visible when selections exist) */}
       {selectedIds.size > 0 && (
         <div className="bg-slate-800 text-white rounded-lg p-3 flex items-center justify-between shadow-lg animate-in slide-in-from-bottom-2 fade-in">
           <div className="flex items-center gap-3 px-2">
@@ -334,13 +317,11 @@ export default function CoursePage() {
         </div>
       )}
 
-      {/* Enrollments Table */}
       <Card className="overflow-hidden border-slate-200 shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
-                {/* Checkbox Header */}
                 <th className="px-6 py-4 w-[50px]">
                   <div className="flex items-center">
                     <button 
@@ -385,7 +366,6 @@ export default function CoursePage() {
                       key={enrollment.enrollmentId} 
                       className={`group transition-colors ${isSelected ? 'bg-slate-50' : 'hover:bg-slate-50/80'}`}
                     >
-                      {/* Checkbox Cell */}
                       <td className="px-6 py-4">
                         <button 
                           onClick={() => toggleSelectOne(enrollment.enrollmentId)}
