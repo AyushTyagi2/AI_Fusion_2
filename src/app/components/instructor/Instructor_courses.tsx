@@ -1,9 +1,11 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect} from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
+
 import {
   Table,
   TableBody,
@@ -57,6 +59,7 @@ function getCurrentSemester() {
 }
 
 export default function Courses() {
+  const router = useRouter();
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
@@ -304,9 +307,15 @@ export default function Courses() {
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredCourses.map((course) => (
             <Card 
-              key={course.id} 
-              className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg bg-white overflow-hidden hover:-translate-y-1"
-            >
+              key={course.id}
+              onClick={() => router.push(`/course/${course.code}`)}
+              className="
+                group cursor-pointer
+                hover:shadow-2xl transition-all duration-300
+                border-0 shadow-lg bg-white
+                overflow-hidden hover:-translate-y-1
+              "
+            >               
               <div className="p-6 space-y-4">
                 {/* Header */}
                 <div className="flex items-start justify-between">
