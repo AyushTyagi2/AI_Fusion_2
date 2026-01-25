@@ -27,27 +27,28 @@ export async function POST(req: Request) {
 
     // 2️⃣ Single atomic insert
     const result = await queryWithTimeout(
-      `
-      INSERT INTO course_enrollments (
-        course_offering_id,
-        student_id,
-        enrollment_type,
-        enrollment_status,
-        created_by
-      )
-      SELECT
-        co.id,
-        u.id,
-        $4,
-        'ACTIVE',
-        'api'
-      FROM course_offerings co
-      JOIN courses c ON c.id = co.course_id
-      JOIN users u ON u.login_id = $1
-      WHERE
-        c.code = $2
-        AND co.acad_session = $3
-      RETURNING id, uuid;
+      `INSERT INTO course_enrollments (
+  course_offering_id,
+  student_id,
+  enrollment_type,
+  enrollment_status,
+  created_by
+)
+SELECT
+  co.id,
+  stu.id,
+  $4,
+  'ACTIVE',
+  'seed_script'
+FROM course_offerings co
+JOIN courses c ON c.id = co.course_id
+
+JOIN users stu ON stu.login_id = $1
+WHERE
+  c.code = $2
+  AND co.acad_session = $3
+RETURNING id, uuid;
+
       `,
       [
         studentId,        // $1

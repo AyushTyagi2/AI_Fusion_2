@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
 import Courses from "../../components/instructor/Instructor_courses";
-import { Instructors } from "../../components/admin/instructors";
+//import { Instructors } from "../../components/admin/instructors";
 import Enrollments from "../../components/advisor/adv_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
@@ -12,7 +12,6 @@ import CoursePage from "../../components/advisor/coursepage";
 type Page =
   | "overview"
   | "courses"
-  | "instructors"
   | "enrollments"
   | "attendance"
   | "analytics"
@@ -67,8 +66,8 @@ export default function App() {
         return <CoursePage courseData={selectedCourse} />;
       case "courses":
         return <Courses />;
-      case "instructors":
-        return <Instructors />;
+  
+
       case "enrollments":
         return <Enrollments />;
       case "attendance":

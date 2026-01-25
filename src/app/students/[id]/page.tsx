@@ -7,7 +7,7 @@ import  Enrollments  from "../../components/student/enrollments";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 import TimetablePage from "../../components/timetable";
-import { Students } from "../../components/students";
+import { Students } from "../../components/admin/[id]/students";
 type Page =
   | "overview"
   | "courses" 

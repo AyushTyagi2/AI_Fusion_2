@@ -73,3 +73,12 @@ WHERE c.code = 'CS215';
 SELECT id, login_id, is_deleted
 FROM users
 WHERE login_id = 'ins001@iirpr.ac.in';
+SELECT
+     co.id,
+     u.id,
+     TRUE,
+     100,
+     'seed_script'
+ FROM course_offerings co
+ JOIN courses c ON c.id = co.course_id
+ JOIN users u ON u.login_id = 'INS001';
