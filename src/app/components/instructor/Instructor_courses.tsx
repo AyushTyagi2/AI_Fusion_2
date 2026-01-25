@@ -48,6 +48,7 @@ function getInstructorId() {
 }
 
 
+
 function getCurrentSemester() {
   const now = new Date();
   const month = now.getMonth() + 1;
@@ -59,7 +60,7 @@ function getCurrentSemester() {
 }
 
 export default function Courses() {
-  const router = useRouter();
+
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
@@ -70,7 +71,12 @@ export default function Courses() {
   
   
 const [fetchedCourse, setFetchedCourse] = useState<Course | null>(null);
+const router = useRouter(); // ✅ hook here
 
+  const pusher = (code: string) => {
+    sessionStorage.setItem("CourseCode", code);
+    router.push(`/course/${encodeURIComponent(code)}`);
+  };
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
       course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -254,7 +260,7 @@ const handleFetch = async () => {
           {filteredCourses.map((course) => (
             <Card 
               key={course.id}
-              onClick={() => router.push(`/course/${course.code}`)}
+              onClick={() => pusher(course.code)}
               className="
                 group cursor-pointer
                 hover:shadow-2xl transition-all duration-300
