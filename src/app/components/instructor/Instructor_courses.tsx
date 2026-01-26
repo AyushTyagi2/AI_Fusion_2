@@ -1,8 +1,19 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect} from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
+import { Textarea } from "../ui/textarea";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
 import {
   Dialog,
   DialogContent,
@@ -48,7 +59,20 @@ function getInstructorId() {
   return sessionStorage.getItem("loginId") || "advisor1";
 }
 
+
+
+function getCurrentSemester() {
+  const now = new Date();
+  const month = now.getMonth() + 1;
+  const year = now.getFullYear();
+  
+  if (month >= 1 && month <= 5) return { semester: "I", year };
+  if (month >= 6 && month <= 7) return { semester: "II", year };
+  return { semester: "Summer", year };
+}
+
 export default function Courses() {
+
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
@@ -56,41 +80,15 @@ export default function Courses() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState<Partial<Course>>({});
-  const [fetchedCourse, setFetchedCourse] = useState<Course | null>(null);
-  const [currentUser, setCurrentUser] = useState<CurrentUser>({
-    id: "",
-    name: "",
-    email: ""
-  });
+  
+  
+const [fetchedCourse, setFetchedCourse] = useState<Course | null>(null);
+const router = useRouter(); // ✅ hook here
 
-  // Fetch current user details
-  useEffect(() => {
-    async function fetchUserDetails() {
-      try {
-        const instructorId = getInstructorId();
-        const res = await fetch(`/api/user_details?loginId=${instructorId}`);
-        if (res.ok) {
-          const data = await res.json();
-          setCurrentUser({
-            id: data.id || instructorId,
-            name: data.name || "Faculty Member",
-            email: data.email || "faculty@university.edu"
-          });
-        }
-      } catch (err) {
-        console.error("Failed to fetch user details", err);
-        // Set default values if API fails
-        const instructorId = getInstructorId();
-        setCurrentUser({
-          id: instructorId,
-          name: "Faculty Member",
-          email: "faculty@university.edu"
-        });
-      }
-    }
-    fetchUserDetails();
-  }, []);
-
+  const pusher = (code: string) => {
+    sessionStorage.setItem("CourseCode", code);
+    router.push(`/course/${encodeURIComponent(code)}`);
+  };
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
       course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -277,9 +275,15 @@ export default function Courses() {
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredCourses.map((course) => (
             <Card 
-              key={course.id} 
-              className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg bg-white overflow-hidden hover:-translate-y-1"
-            >
+              key={course.id}
+              onClick={() => pusher(course.code)}
+              className="
+                group cursor-pointer
+                hover:shadow-2xl transition-all duration-300
+                border-0 shadow-lg bg-white
+                overflow-hidden hover:-translate-y-1
+              "
+            >               
               <div className="p-6 space-y-4">
                 {/* Header */}
                 <div className="flex items-start justify-between">

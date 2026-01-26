@@ -192,39 +192,51 @@ useEffect(() => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-1">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-black" />
-                <Input
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-slate-400" />
+               <Input
                   placeholder="Search courses..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-11 h-11 text-black border-slate-200 focus:border-green-500 focus:ring-green-500"
-                />
+                  className="
+                  pl-10 
+                  border-black 
+                  text-black 
+                  placeholder:text-black 
+                  focus-visible:ring-0 
+                  focus-visible:ring-offset-0
+                "
+              />
+
               </div>
             </div>
             <div className="flex items-center gap-2">
               <Filter className="size-5 text-slate-500" />
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="h-11 border-slate-200 text-black">
-                  <SelectValue placeholder="Course Type" />
+                <SelectTrigger className="h-11 border-black text-black data-[placeholder]:text-black">
+                <SelectValue placeholder="Course Type" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all" className="text-black">All Types</SelectItem>
-                  <SelectItem value="Mandatory" className="text-black">Mandatory</SelectItem>
-                  <SelectItem value="Elective" className="text-black">Elective</SelectItem>
-                </SelectContent>
+
+                <SelectContent className="bg-white text-black">
+                <SelectItem value="all">All Types</SelectItem>
+                <SelectItem value="Mandatory">Mandatory</SelectItem>
+                <SelectItem value="Elective">Elective</SelectItem>
+              </SelectContent>
+
               </Select>
             </div>
             <div>
               <Select value={filterSemester} onValueChange={setFilterSemester}>
-                <SelectTrigger className="h-11 border-slate-200 text-black">
-                  <SelectValue placeholder="Semester" />
+                <SelectTrigger className="h-11 border-black text-black data-[placeholder]:text-black">
+                <SelectValue placeholder="Semester" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all" className="text-black">All Semesters</SelectItem>
-                  <SelectItem value="Fall" className="text-black">Fall</SelectItem>
-                  <SelectItem value="Spring" className="text-black">Spring</SelectItem>
-                  <SelectItem value="Summer" className="text-black">Summer</SelectItem>
-                </SelectContent>
+
+                <SelectContent className="bg-white text-black">
+                <SelectItem value="all">All Semesters</SelectItem>
+                <SelectItem value="Fall">Fall</SelectItem>
+                <SelectItem value="Spring">Spring</SelectItem>
+                <SelectItem value="Summer">Summer</SelectItem>
+              </SelectContent>
+
               </Select>
             </div>
           </div>
