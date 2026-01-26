@@ -39,6 +39,17 @@ export async function GET(
 
     const course = courseResult.rows[0];
 
+    const creditingResult = await queryWithTimeout(
+  `
+  SELECT degree, department, category, entry_year
+  FROM course_crediting_rules
+  WHERE course_id = $1
+    AND is_deleted = FALSE
+  ORDER BY degree, department, entry_year, category
+  `,
+  [course.id]
+);
+
     return NextResponse.json({
       id: course.id,
       code: course.code,
@@ -55,6 +66,12 @@ export async function GET(
 
       departments: course.offering_department ? [course.offering_department] : [],
       sections: course.section ? [course.section] : [],
+        crediting: creditingResult.rows.map((r) => ({
+        degree: r.degree,
+        department: r.department,
+        category: r.category,
+        entryYear: String(r.entry_year),
+        })),
     });
   } catch (error) {
     console.error("Failed to fetch course offering details:", error);

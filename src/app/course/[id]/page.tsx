@@ -252,10 +252,57 @@ export default function CourseOfferingDetailsPage() {
                     Enter grades below. Changes are saved only when you click Publish.
                   </p>
                 </div>
+<<<<<<< HEAD
                 
                 <div className="flex items-center gap-2 w-full md:w-auto">
                    <div className="text-xs text-black/50 bg-white/50 px-3 py-1.5 rounded-xl border border-slate-100 whitespace-nowrap">
                     Total: <span className="font-semibold text-black">{gradingStudents.length}</span>
+=======
+
+                <Button
+  variant="outline"
+  className="gap-2 bg-white border-slate-200 hover:bg-slate-50 rounded-xl text-black"
+  onClick={async () => {
+    if (!course) return;
+
+    await fetch(`/api/course/${encodeURIComponent(course.code)}/crediting`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        degree: "B.Tech",
+        department: "CSE",
+        category: "Core",
+        entryYear: "2023",
+      }),
+    });
+
+    // refetch course
+    const res = await fetch(`/api/course/${encodeURIComponent(course.code)}`);
+    const data = await res.json();
+    setCourse(data);
+  }}
+>
+  <Plus className="h-4 w-4" />
+  Add
+</Button>
+
+              </CardHeader>
+
+              <CardContent className="pt-2">
+                {/* Table Header */}
+                <div className="hidden md:grid grid-cols-12 gap-3 px-3 py-2 text-xs font-semibold text-black/70">
+                  <div className="col-span-3">Degree</div>
+                  <div className="col-span-3">Department</div>
+                  <div className="col-span-3">Category</div>
+                  <div className="col-span-2">Entry Year</div>
+                  <div className="col-span-1 flex justify-end">
+                    <Checkbox
+                      checked={allSelected}
+                      // @ts-ignore
+                      indeterminate={someSelected}
+                      onCheckedChange={() => toggleSelectAll()}
+                    />
+>>>>>>> 91fa42415381862a864233d21ab6f23e930eb09e
                   </div>
                 </div>
               </CardHeader>
