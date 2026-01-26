@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -48,6 +48,11 @@ interface Course {
   offeringDepartment?: string;
   coordinator?: string;
 }
+interface EnrollmentCriteria {
+  allowedBranches?: string[];
+  allowedEntryYears?: number[];
+}
+
 
 interface CurrentUser {
   id: string;
@@ -58,8 +63,6 @@ interface CurrentUser {
 function getInstructorId() {
   return sessionStorage.getItem("loginId") || "advisor1";
 }
-
-
 
 function getCurrentSemester() {
   const now = new Date();
@@ -72,6 +75,7 @@ function getCurrentSemester() {
 }
 
 export default function Courses() {
+  const router = useRouter();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -80,15 +84,56 @@ export default function Courses() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [formData, setFormData] = useState<Partial<Course>>({});
+  const [fetchedCourse, setFetchedCourse] = useState<Course | null>(null);
   
-  
-const [fetchedCourse, setFetchedCourse] = useState<Course | null>(null);
-const router = useRouter(); // ✅ hook here
+const [enrollmentCriteria, setEnrollmentCriteria] =
+  useState<EnrollmentCriteria>({});
+  // Fixed: Added currentUser state
+  const [currentUser, setCurrentUser] = useState<CurrentUser>({
+    id: "",
+    name: "Loading...",
+    email: ""
+  });
+
+  // Fetch current user data
+  useEffect(() => {
+    async function fetchCurrentUser() {
+      try {
+        const instructorId = getInstructorId();
+        const res = await fetch(`/api/instructor?id=${encodeURIComponent(instructorId)}`);
+        if (res.ok) {
+          const data = await res.json();
+          setCurrentUser({
+            id: data.id || instructorId,
+            name: data.name || "Current User",
+            email: data.email || "user@example.com"
+          });
+        } else {
+          // Fallback if API doesn't exist
+          setCurrentUser({
+            id: instructorId,
+            name: "Current User",
+            email: "user@example.com"
+          });
+        }
+      } catch (err) {
+        console.error("Failed to load current user", err);
+        const instructorId = getInstructorId();
+        setCurrentUser({
+          id: instructorId,
+          name: "Current User",
+          email: "user@example.com"
+        });
+      }
+    }
+    fetchCurrentUser();
+  }, []);
 
   const pusher = (code: string) => {
     sessionStorage.setItem("CourseCode", code);
     router.push(`/course/${encodeURIComponent(code)}`);
   };
+
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
       course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -116,7 +161,7 @@ const router = useRouter(); // ✅ hook here
 
       setFetchedCourse(data);
     } catch (err: any) {
-      alert(err.message);
+      alert(err.message || "Failed to fetch course");
       setFetchedCourse(null);
     }
   };
@@ -127,9 +172,15 @@ const router = useRouter(); // ✅ hook here
     setDialogOpen(true);
   };
 
-  const handleDelete = (id: number) => {
+  const handleDelete = async (id: number) => {
     if (confirm("Are you sure you want to delete this course?")) {
-      setCourses(courses.filter((c) => c.id !== id));
+      try {
+        // You can add an API call here to delete from backend
+        setCourses(courses.filter((c) => c.id !== id));
+      } catch (err) {
+        console.error("Failed to delete course", err);
+        alert("Failed to delete course");
+      }
     }
   };
 
@@ -172,13 +223,14 @@ const router = useRouter(); // ✅ hook here
           section: formData.section || null,
           additionalInstructor: formData.additionalInstructor !== "none" 
             ? formData.additionalInstructor 
-            : null
+            : null,
+            enrollmentCriteria,
         }),
       });
 
       if (!res.ok) {
         const err = await res.json();
-        throw new Error(err.error);
+        throw new Error(err.error || "Failed to create course offering");
       }
 
       // Reload instructor courses
@@ -194,7 +246,7 @@ const router = useRouter(); // ✅ hook here
       
       alert("Course offering created successfully! Pending HOD approval.");
     } catch (err: any) {
-      alert(err.message);
+      alert(err.message || "Failed to save course offering");
     }
   };
 
@@ -483,12 +535,13 @@ const router = useRouter(); // ✅ hook here
                         </Label>
                         <Select
                           value={formData.department}
+
                           onValueChange={(value) => setFormData({ ...formData, department: value })}
                         >
                           <SelectTrigger id="offeringDept">
                             <SelectValue placeholder="Select department" />
                           </SelectTrigger>
-                          <SelectContent className="bg-black">
+                          <SelectContent className = "bg-black">
                             <SelectItem value="CSC">Computer Science & Engineering</SelectItem>
                             <SelectItem value="ECE">Electronics & Communication</SelectItem>
                             <SelectItem value="EE">Electrical Engineering</SelectItem>
@@ -511,7 +564,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger id="semester">
                             <SelectValue placeholder="Select semester" />
                           </SelectTrigger>
-                          <SelectContent className="bg-black">
+                          <SelectContent  className = "bg-black">
                             <SelectItem value="Spring 2026">Spring 2026 (Current)</SelectItem>
                             <SelectItem value="Fall 2026">Fall 2026 (Next)</SelectItem>
                           </SelectContent>
@@ -530,7 +583,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger id="slot">
                             <SelectValue placeholder="Select time slot" />
                           </SelectTrigger>
-                          <SelectContent className="bg-black">
+                          <SelectContent  className = "bg-black">
                             <SelectItem value="A">Slot A (Mon, Wed 9:00-10:30)</SelectItem>
                             <SelectItem value="B">Slot B (Tue, Thu 9:00-10:30)</SelectItem>
                             <SelectItem value="C">Slot C (Mon, Wed 11:00-12:30)</SelectItem>
@@ -562,7 +615,80 @@ const router = useRouter(); // ✅ hook here
                     <h4 className="text-sm font-semibold mb-4 text-gray-700">
                       Assign Instructors
                     </h4>
-                    
+                    {/* STEP 4: Enrollment Eligibility */}
+<div className="border-t pt-4">
+  <h4 className="text-sm font-semibold mb-4 text-gray-700">
+    Enrollment Eligibility
+  </h4>
+
+  <div className="space-y-4">
+
+    {/* Allowed Branches */}
+    <div className="space-y-2">
+      <Label>Allowed Branches</Label>
+      <Select
+        onValueChange={(value) =>
+          setEnrollmentCriteria({
+            ...enrollmentCriteria,
+            allowedBranches:
+              value === "ALL" ? undefined : [value],
+          })
+        }
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="All branches" />
+        </SelectTrigger>
+        <SelectContent  className = "bg-black">
+          <SelectItem value="ALL">All Branches</SelectItem>
+          <SelectItem value="CSE">CSE</SelectItem>
+          <SelectItem value="ECE">ECE</SelectItem>
+          <SelectItem value="EE">EE</SelectItem>
+          <SelectItem value="ME">ME</SelectItem>
+          <SelectItem value="CE">CE</SelectItem>
+        </SelectContent>
+      </Select>
+      <p className="text-xs text-gray-500">
+        Leave as “All Branches” to allow everyone
+      </p>
+    </div>
+
+    {/* Allowed Entry Years */}
+    <div className="space-y-2">
+      <Label>Allowed Entry Years</Label>
+      <div className="flex gap-2 flex-wrap">
+        {[2021, 2022, 2023, 2024].map((year) => (
+          <Button
+            key={year}
+            type="button"
+            variant={
+              enrollmentCriteria.allowedEntryYears?.includes(year)
+                ? "default"
+                : "outline"
+            }
+            size="sm"
+            onClick={() => {
+              const years =
+                enrollmentCriteria.allowedEntryYears || [];
+
+              setEnrollmentCriteria({
+                ...enrollmentCriteria,
+                allowedEntryYears: years.includes(year)
+                  ? years.filter((y) => y !== year)
+                  : [...years, year],
+              });
+            }}
+          >
+            {year}
+          </Button>
+        ))}
+      </div>
+      <p className="text-xs text-gray-500">
+        Select one or more entry years (leave empty to allow all)
+      </p>
+    </div>
+  </div>
+</div>
+
                     <div className="space-y-4">
                       {/* Current User (Default Instructor & Coordinator) */}
                       <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-200">
@@ -601,7 +727,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger>
                             <SelectValue placeholder="Select faculty member" />
                           </SelectTrigger>
-                          <SelectContent className="bg-black">
+                          <SelectContent  className = "bg-black">
                             <SelectItem value="none">None</SelectItem>
                             <SelectItem value="dr-sharma">Dr. Sharma (CSC)</SelectItem>
                             <SelectItem value="dr-gupta">Dr. Gupta (CSC)</SelectItem>
