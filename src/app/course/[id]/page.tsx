@@ -380,12 +380,32 @@ export default function CourseOfferingDetailsPage() {
                 </div>
 
                 <Button
-                  variant="outline"
-                  className="gap-2 bg-white border-slate-200 hover:bg-slate-50 rounded-xl text-black"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add
-                </Button>
+  variant="outline"
+  className="gap-2 bg-white border-slate-200 hover:bg-slate-50 rounded-xl text-black"
+  onClick={async () => {
+    if (!course) return;
+
+    await fetch(`/api/course/${encodeURIComponent(course.code)}/crediting`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        degree: "B.Tech",
+        department: "CSE",
+        category: "Core",
+        entryYear: "2023",
+      }),
+    });
+
+    // refetch course
+    const res = await fetch(`/api/course/${encodeURIComponent(course.code)}`);
+    const data = await res.json();
+    setCourse(data);
+  }}
+>
+  <Plus className="h-4 w-4" />
+  Add
+</Button>
+
               </CardHeader>
 
               <CardContent className="pt-2">
