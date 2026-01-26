@@ -80,7 +80,7 @@ const router = useRouter(); // ✅ hook here
   const filteredCourses = courses.filter((course) => {
     const matchesSearch =
       course.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      course.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      course.code.toUpperCase().includes(searchTerm.toUpperCase()) ||
       (course.department && course.department.toLowerCase().includes(searchTerm.toLowerCase()));
     const matchesType = filterType === "all" || course.type === filterType;
     const matchesSemester =
@@ -144,7 +144,7 @@ const handleFetch = async () => {
   try {
     const instructorId = getInstructorId();
 
-    const res = await fetch("/api/instructor/create_course_instructor", {
+    const res = await fetch("/api/create_course_instructor", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

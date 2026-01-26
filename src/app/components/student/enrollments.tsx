@@ -67,6 +67,15 @@ export default function Enrollments() {
     'F': 0
   };
 
+  const enrollmentStatusLabel: Record<string, string> = {
+  REGULAR: "ENROLLED",
+  INSAPPROVAL: "PENDING INSTRUCTOR APPROVAL",
+  FADVAPPROVAL: "PENDING ADVISOR APPROVAL",
+  DROPPED: "DROPPED BY STUDENT",
+  COMPLETED: "COMPLETED",
+  REJECTED: "REJECTED"
+};
+
   // Extract credits from LTP format like (3-1-0-5-3)
   // LTP format: Lecture-Tutorial-Practical-Credits-ContactHours
   const extractCredits = (ltp: string): number => {
@@ -205,7 +214,7 @@ export default function Enrollments() {
             ltp: ltp,
             extractedCredits: credits,
             grade: grade,
-            status: item.enrollment_type,
+            status: item.status,
             semester: `${year}-${semester}`
           });
           
@@ -218,7 +227,7 @@ export default function Enrollments() {
             semester,
             year,
             enrollmentDate: item.enrollmentDate,
-            status: item.enrollment_type || 'Active',
+            status: item.status,
             grade: grade,
             courseType: 'Credit',
             ltp: ltp,
@@ -471,9 +480,11 @@ export default function Enrollments() {
                             <TableCell className="text-center text-slate-900">
                               {enrollment.courseType || 'Credit'}
                             </TableCell>
-                            <TableCell className="text-center text-slate-900">
-                              Enrolled
-                            </TableCell>
+                            <TableCell className="text-center text-slate-900 font-semibold">
+  {enrollmentStatusLabel[enrollment.status] || enrollment.status}
+</TableCell>
+
+
                             <TableCell className="text-center text-slate-900 font-medium">
                               {enrollment.courseCode?.substring(0, 2) || 'GR'}
                             </TableCell>
