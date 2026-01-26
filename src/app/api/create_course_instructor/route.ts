@@ -12,7 +12,9 @@ export async function POST(req: Request) {
       semester, 
       slot, 
       section,
-      additionalInstructor 
+      additionalInstructor,
+      enrollmentCriteria 
+
     } = await req.json();
     
     const insid = instructorId.toUpperCase();
@@ -41,12 +43,12 @@ export async function POST(req: Request) {
     const offering = await client.query(
       `
       INSERT INTO course_offerings
-        (acad_session, course_id, status, slot, section, dept_name, created_by)
+        (acad_session, course_id, status, slot, section, dept_name, created_by, enrollment_criteria)
       VALUES
-        ($1, $2, 'PE', $3, $4, $5, $6)
+        ('2023-24', $1, 'AC', $2, $3, $4, $5,$6)
       RETURNING id
       `,
-      [semester, courseId, slot, section || null, department, insid]
+      [ courseId, slot, "A", department, insid, enrollmentCriteria]
     );
 
     const offeringId = offering.rows[0].id;

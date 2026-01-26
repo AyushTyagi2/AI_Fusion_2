@@ -1,6 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
-import { DashboardLayout } from "./dashboard-layout";
+import { DashboardLayout } from "../../HOD/[id]/dashboard-layout";
 import { Overview } from "../../components/overview";
 import Courses from "../../components/instructor/Instructor_courses";
 // import { Instructors } from "../../components/admin/instructors";

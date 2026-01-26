@@ -8,14 +8,15 @@ import Enrollments from "../../components/instructor/instructors_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 import CoursePage from "../../components/instructor/coursepage";
-
+import HODPendingCourses from "../../components/hod/course_approval";
 type Page =
   | "overview"
   | "courses"
   | "enrollments"
   | "attendance"
   | "analytics"
-  | "coursepage";
+  | "coursepage"
+  |"pending";
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -67,7 +68,8 @@ export default function App() {
       case "courses":
         return <Courses />;
   
-
+      case "pending":
+        return <HODPendingCourses/>
       case "enrollments":
         return <Enrollments />;
       case "attendance":

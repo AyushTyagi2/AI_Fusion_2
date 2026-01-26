@@ -54,31 +54,31 @@ console.log("NORMALIZED:", { code, title, ltp, credits, status, frequency });
     }
 
     // Insert into courses table
-    const courseResult = await queryWithTimeout(
-      `
-      INSERT INTO courses (
-        code, title, ltp, status, author_id,
-        frequency, has_lab, credits,
-        prerequisites, objectives,
-        created_by
-      )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-      RETURNING id, code, title;
-      `,
-      [
-        code,
-        title,
-        ltp,
-        status,
-        author_id || null,
-        frequency,
-        has_lab || false,
-        credits,
-        prerequisites || null,
-        objectives || null,
-        created_by || "ui",
-      ]
-    );
+   const courseResult = await queryWithTimeout(
+  `
+  INSERT INTO courses (
+    code, title, ltp, status, author_id,
+    frequency, has_lab, credits,
+    prerequisites, objectives,
+    created_by
+  )
+  VALUES ($1, $2, $3, $4, $5, 'S', $6, $7, $8, $9, $10)
+  RETURNING id, code, title;
+  `,
+  [
+    code,            // $1
+    title,           // $2
+    ltp,             // $3
+    status,          // $4
+    author_id,       // $5
+    has_lab || false,// $6
+    credits,         // $7
+    prerequisites,  // $8
+    objectives,     // $9
+    created_by      // $10
+  ]
+);
+
 
     const course = courseResult.rows[0];
 

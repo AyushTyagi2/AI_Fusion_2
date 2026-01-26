@@ -252,12 +252,6 @@ export default function CourseOfferingDetailsPage() {
                     Enter grades below. Changes are saved only when you click Publish.
                   </p>
                 </div>
-<<<<<<< HEAD
-                
-                <div className="flex items-center gap-2 w-full md:w-auto">
-                   <div className="text-xs text-black/50 bg-white/50 px-3 py-1.5 rounded-xl border border-slate-100 whitespace-nowrap">
-                    Total: <span className="font-semibold text-black">{gradingStudents.length}</span>
-=======
 
                 <Button
   variant="outline"
@@ -286,25 +280,6 @@ export default function CourseOfferingDetailsPage() {
   Add
 </Button>
 
-              </CardHeader>
-
-              <CardContent className="pt-2">
-                {/* Table Header */}
-                <div className="hidden md:grid grid-cols-12 gap-3 px-3 py-2 text-xs font-semibold text-black/70">
-                  <div className="col-span-3">Degree</div>
-                  <div className="col-span-3">Department</div>
-                  <div className="col-span-3">Category</div>
-                  <div className="col-span-2">Entry Year</div>
-                  <div className="col-span-1 flex justify-end">
-                    <Checkbox
-                      checked={allSelected}
-                      // @ts-ignore
-                      indeterminate={someSelected}
-                      onCheckedChange={() => toggleSelectAll()}
-                    />
->>>>>>> 91fa42415381862a864233d21ab6f23e930eb09e
-                  </div>
-                </div>
               </CardHeader>
 
               <CardContent className="pt-2 space-y-4">
