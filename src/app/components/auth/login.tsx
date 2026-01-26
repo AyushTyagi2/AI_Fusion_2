@@ -117,6 +117,9 @@ export function Login({ onLogin }: LoginProps) {
       } else if(me.role == 'ADM'){
         window.location.href = `/admin/${me.uuid}`;  
       } 
+      else if(me.role == 'STAFF'){
+        window.location.href = `/HOD/${me.uuid}`;  
+      } 
       else {
         setError(`${me.role} is an Unknown user role`);
       }

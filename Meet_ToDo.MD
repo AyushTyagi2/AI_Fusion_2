@@ -77,21 +77,21 @@ System supports efficient enrollment handling:
 **This is the main priority feature to implement.**
 
 #### Step 1 – Enter Course Code
-- ⏳ Faculty types a course code (e.g., CS201)
-- ⏳ System auto-populates:
+- ✅ Faculty types a course code (e.g., CS201)
+- ✅ System auto-populates:
   - Course title
   - L-T-P-S structure (Lecture-Tutorial-Practical-Self-study)
-- ⏳ These fields are read-only (pre-approved data)
+- ✅ These fields are read-only (pre-approved data)
 
 #### Step 2 – Select Offering Details
 Faculty chooses:
-- ⏳ Offering department
-- ⏳ Semester (current or next)
-- ⏳ Slot (time slot for the course)
-- ⏳ Section (optional/redundant)
+- ✅ Offering department
+- ✅ Semester (current or next)
+- ✅ Slot (time slot for the course)
+- ✅ Section (optional/redundant)
 
 #### Step 3 – Assign Instructor(s)
-- ⏳ Default: Logged-in faculty selected as instructor
+- ✅ Default: Logged-in faculty selected as instructor
 - ⏳ Allow adding another faculty as instructor
 - ⏳ Choose one Coordinator
 
@@ -100,8 +100,8 @@ Faculty chooses:
 - ⏳ Supports cases where temporary faculty offers and actual instructor joins later
 
 #### Step 4 – Save Course Offering
-- ⏳ Save the course offering
-- ⏳ Make course available for enrollment
+- ✅ Save the course offering
+- ✅Make course available for enrollment
 - ⏳ Enable student eligibility configuration
 
 ---

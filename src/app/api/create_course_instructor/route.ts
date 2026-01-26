@@ -1,16 +1,25 @@
 import { NextResponse } from "next/server";
-import { pool } from "@/lib/db";   // use the raw pg pool
+import { pool } from "@/lib/db";
 
 export async function POST(req: Request) {
   const client = await pool.connect();
 
   try {
-    let { courseCode, instructorId } = await req.json();
+    let { 
+      courseCode, 
+      instructorId, 
+      department, 
+      semester, 
+      slot, 
+      section,
+      additionalInstructor 
+    } = await req.json();
+    
     const insid = instructorId.toUpperCase();
     courseCode = courseCode?.trim().toUpperCase();
 
-    if (!courseCode || !insid) {
-      return NextResponse.json({ error: "Missing data" }, { status: 400 });
+    if (!courseCode || !insid || !department || !semester || !slot) {
+      return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
 
     await client.query("BEGIN");
@@ -34,15 +43,15 @@ export async function POST(req: Request) {
       INSERT INTO course_offerings
         (acad_session, course_id, status, slot, section, dept_name, created_by)
       VALUES
-        ('2023-24', $1, 'AC', 'A1', 'A', 'CSE', $2)
+        ($1, $2, 'PE', $3, $4, $5, $6)
       RETURNING id
       `,
-      [courseId, insid]
+      [semester, courseId, slot, section || null, department, insid]
     );
 
     const offeringId = offering.rows[0].id;
 
-    // 3️⃣ Attach instructor
+    // 3️⃣ Attach main instructor (as coordinator)
     const instructor = await client.query(
       `
       INSERT INTO course_instructors
@@ -60,9 +69,24 @@ export async function POST(req: Request) {
       throw new Error("Instructor not found");
     }
 
+    // 4️⃣ Attach additional instructor if provided
+    if (additionalInstructor && additionalInstructor !== "none") {
+      await client.query(
+        `
+        INSERT INTO course_instructors
+          (offering_id, instructor_id, is_coordinator, workload_percentage, created_by)
+        SELECT
+          $1, u.id, FALSE, 50, $3
+        FROM users u
+        WHERE u.login_id = $2
+        `,
+        [offeringId, additionalInstructor, insid]
+      );
+    }
+
     await client.query("COMMIT");
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, offeringId });
 
   } catch (err) {
     await client.query("ROLLBACK");

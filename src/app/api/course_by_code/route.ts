@@ -15,6 +15,7 @@ export async function GET(req: Request) {
       SELECT
         id,
         code,
+        ltp,
         title AS name,
         credits,
         objectives AS description

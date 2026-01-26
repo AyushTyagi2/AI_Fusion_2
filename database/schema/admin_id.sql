@@ -4,9 +4,9 @@ INSERT INTO person (
     date_of_birth, phone, address, created_by
 )
 VALUES (
-    'EMP-ADM-001',
+    'HOD_CSE',
     'M',
-    'CSE',
+    'CSE', 
     '2023',
     'BTech',
     'GEN',
@@ -28,13 +28,13 @@ INSERT INTO users (
     created_by
 )
 SELECT
-    'EMP_CSE_001',
+    'HOD_CSE',
     '$2b$10$wOTDhB8ECMXlzlg5cnDuR.ojTRpFhUW38IXIkj5NBDjXLTYtJYTpi',
-    'EMP_CSE_001@iitrpr.ac.in',
-    'kulbir',
+    'HOD_CSE@iitrpr.ac.in',
+    'NITIN',
     'Sharma',
-    'ADM',
+    'STAFF',
     p.id,
     'seed_script'
 FROM person p
-WHERE p.org_id = '2023CSB1108';
+WHERE p.org_id = 'HOD_CSE';
