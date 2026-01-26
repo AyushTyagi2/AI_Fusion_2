@@ -488,7 +488,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger id="offeringDept">
                             <SelectValue placeholder="Select department" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-black">
                             <SelectItem value="CSC">Computer Science & Engineering</SelectItem>
                             <SelectItem value="ECE">Electronics & Communication</SelectItem>
                             <SelectItem value="EE">Electrical Engineering</SelectItem>
@@ -511,7 +511,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger id="semester">
                             <SelectValue placeholder="Select semester" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-black">
                             <SelectItem value="Spring 2026">Spring 2026 (Current)</SelectItem>
                             <SelectItem value="Fall 2026">Fall 2026 (Next)</SelectItem>
                           </SelectContent>
@@ -530,7 +530,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger id="slot">
                             <SelectValue placeholder="Select time slot" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-black">
                             <SelectItem value="A">Slot A (Mon, Wed 9:00-10:30)</SelectItem>
                             <SelectItem value="B">Slot B (Tue, Thu 9:00-10:30)</SelectItem>
                             <SelectItem value="C">Slot C (Mon, Wed 11:00-12:30)</SelectItem>
@@ -601,7 +601,7 @@ const router = useRouter(); // ✅ hook here
                           <SelectTrigger>
                             <SelectValue placeholder="Select faculty member" />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="bg-black">
                             <SelectItem value="none">None</SelectItem>
                             <SelectItem value="dr-sharma">Dr. Sharma (CSC)</SelectItem>
                             <SelectItem value="dr-gupta">Dr. Gupta (CSC)</SelectItem>
