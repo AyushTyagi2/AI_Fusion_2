@@ -51,7 +51,7 @@ CREATE TABLE system_settings (
     )
 );
 
--- Courses master table
+-- Courses master table `SELECT id FROM courses WHERE code = 'HS104' AND is_deleted = FALSE
 CREATE TABLE courses (
     id BIGSERIAL PRIMARY KEY,
     uuid UUID NOT NULL DEFAULT uuid_generate_v4() UNIQUE,

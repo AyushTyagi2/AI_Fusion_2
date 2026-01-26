@@ -28,7 +28,7 @@ export async function GET(req: Request) {
         c.ltp                   AS "ltp",
         co.acad_session         AS "semester",
         ce.enrolled_at::date    AS "enrollmentDate",
-        ce.enrollment_status    AS "status",
+        ce.enrollment_type    AS "status",
         c.credits              AS "credits",
         ce.grade
       FROM course_enrollments ce
