@@ -190,7 +190,7 @@ The following dashboard sections need implementation:
 - ⏳ **Action Pending** - Tasks awaiting faculty action
 - ⏳ **Enrollment Stats** - Analytics and statistics
 - ⏳ **Upload Grades** - Grade submission interface
-- ⏳ **Advisor / Instructor Requests** - Manage incoming requests
+-   ✅**Advisor / Instructor Requests** - Manage incoming requests
 
 ---
 
