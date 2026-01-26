@@ -45,6 +45,7 @@ export async function GET() {
 
     return NextResponse.json(result.rows[0]);
   } catch (err) {
+    console.log("Error in /api/me:", err);
     return NextResponse.json(
       { error: "Invalid session" },
       { status: 401 }

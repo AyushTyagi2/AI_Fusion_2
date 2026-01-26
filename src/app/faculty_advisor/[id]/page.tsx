@@ -2,21 +2,12 @@
 import { useState, useEffect } from "react";
 import { DashboardLayout } from "./dashboard-layout";
 import { Overview } from "../../components/overview";
-<<<<<<< HEAD
-import Courses  from "../../components/instructor/Instructor_courses";
-import { Instructors } from "../../components/admin/[id]/instructors";
-import  Enrollments  from "../../components/advisor/adv_enrollment";
-import { Attendance } from "../../components/attendance";
-import { Analytics } from "../../components/analytics";
-import CoursePage from "../../components/instructor/coursepage";
-=======
 import Courses from "../../components/instructor/Instructor_courses";
-import { Instructors } from "../../components/admin/instructors";
+// import { Instructors } from "../../components/admin/instructors";
 import Enrollments from "../../components/advisor/adv_enrollment";
 import { Attendance } from "../../components/attendance";
 import { Analytics } from "../../components/analytics";
 import CoursePage from "../../components/advisor/coursepage";
->>>>>>> c73adba6855e39d646d663bf6cc1208831aaea06
 
 type Page =
   | "overview"
