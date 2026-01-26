@@ -1,4 +1,5 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -35,7 +36,7 @@ interface Enrollment {
   courseCode: string;
   courseName: string;
   semester: string;
-  year: number; 
+  year: number;
   enrollmentDate: string;
   status: string;
   grade?: string;
@@ -59,93 +60,91 @@ export default function Enrollments() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [formData, setFormData] = useState<Partial<Enrollment>>({});
 
+  // ✅ Grade mapping (NOT static grades, only points mapping)
   const gradeToPoints: { [key: string]: number } = {
-    'A': 10, 'A-': 9,
-    'B': 8, 'B-': 7,
-    'C': 6, 'C-': 5,
-    'D': 4, 'E': 0,
-    'F': 0
+    A: 10,
+    "A-": 9,
+    B: 8,
+    "B-": 7,
+    C: 6,
+    "C-": 5,
+    D: 4,
+    E: 0,
+    F: 0,
   };
 
   const enrollmentStatusLabel: Record<string, string> = {
-  REGULAR: "ENROLLED",
-  INSAPPROVAL: "PENDING INSTRUCTOR APPROVAL",
-  FADVAPPROVAL: "PENDING ADVISOR APPROVAL",
-  DROPPED: "DROPPED BY STUDENT",
-  COMPLETED: "COMPLETED",
-  REJECTED: "REJECTED"
-};
+    REGULAR: "ENROLLED",
+    INSAPPROVAL: "PENDING INSTRUCTOR APPROVAL",
+    FADVAPPROVAL: "PENDING ADVISOR APPROVAL",
+    DROPPED: "DROPPED BY STUDENT",
+    COMPLETED: "COMPLETED",
+    REJECTED: "REJECTED",
+  };
 
-  // Extract credits from LTP format like (3-1-0-5-3)
+  // ✅ Extract credits from LTP format like (3-1-0-5-3)
   // LTP format: Lecture-Tutorial-Practical-Credits-ContactHours
   const extractCredits = (ltp: string): number => {
     if (!ltp) return 1;
-    const parts = ltp.split('-');
+    const parts = ltp.split("-");
     if (parts.length >= 5) {
       const credits = parseFloat(parts[4]);
       return credits > 0 ? credits : 1;
     }
-    // If LTP format is incomplete, assign 1 credit as default
     return 1;
   };
 
-  const parseSemester = (acadSession: string): { year: number; semester: string } => {
+  const parseSemester = (
+    acadSession: string
+  ): { year: number; semester: string } => {
     if (!acadSession) {
-      return { year: new Date().getFullYear(), semester: 'Spring' };
+      return { year: new Date().getFullYear(), semester: "Spring" };
     }
-    
-    const parts = acadSession.split('-');
-    
-    // Handle format like "2023-24-I" or "2023-24" or "2023-I"
+
+    const parts = acadSession.split("-");
+
+    // "2023-24-I"
     if (parts.length >= 3) {
-      // Format: "2023-24-I"
       const year = parseInt(parts[0]);
       const semNum = parts[2];
       const semesterMap: { [key: string]: string } = {
-        'I': 'Spring',
-        'II': 'Summer',
-        'S': 'Summer',
-        'III': 'Fall'
+        I: "Spring",
+        II: "Summer",
+        S: "Summer",
+        III: "Fall",
       };
-      return { year, semester: semesterMap[semNum] || 'Spring' };
+      return { year, semester: semesterMap[semNum] || "Spring" };
     } else if (parts.length === 2) {
-      // Format: "2023-24" (no semester specified) or "2023-I"
+      // "2023-24" or "2023-I"
       const year = parseInt(parts[0]);
       const secondPart = parts[1];
-      
-      // Check if second part is a semester indicator
-      if (['I', 'II', 'III', 'S'].includes(secondPart)) {
+
+      if (["I", "II", "III", "S"].includes(secondPart)) {
         const semesterMap: { [key: string]: string } = {
-          'I': 'Spring',
-          'II': 'Summer',
-          'S': 'Summer',
-          'III': 'Fall'
+          I: "Spring",
+          II: "Summer",
+          S: "Summer",
+          III: "Fall",
         };
-        return { year, semester: semesterMap[secondPart] || 'Spring' };
+        return { year, semester: semesterMap[secondPart] || "Spring" };
       }
-      
-      // Otherwise it's year-year format, default to Spring
-      return { year, semester: 'Spring' };
+
+      return { year, semester: "Spring" };
     }
-    
-    // Fallback
-    return { year: new Date().getFullYear(), semester: 'Spring' };
+
+    return { year: new Date().getFullYear(), semester: "Spring" };
   };
 
-  // Group enrollments by courseType
+  // ✅ Group enrollments by courseType
   const groupByCourseType = () => {
     const grouped: { [key: string]: { [semKey: string]: Enrollment[] } } = {};
-    
-    enrollments.forEach(enrollment => {
+
+    enrollments.forEach((enrollment) => {
       const courseType = enrollment.courseType || "Credit";
       const semesterKey = `${enrollment.year}-${enrollment.semester}`;
-      
-      if (!grouped[courseType]) {
-        grouped[courseType] = {};
-      }
-      if (!grouped[courseType][semesterKey]) {
-        grouped[courseType][semesterKey] = [];
-      }
+
+      if (!grouped[courseType]) grouped[courseType] = {};
+      if (!grouped[courseType][semesterKey]) grouped[courseType][semesterKey] = [];
       grouped[courseType][semesterKey].push(enrollment);
     });
 
@@ -154,21 +153,30 @@ export default function Enrollments() {
 
   const filteredEnrollments = enrollments.filter((enrollment) => {
     const matchesSearch =
-      enrollment.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      enrollment.studentName
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase()) ||
       enrollment.studentId.toLowerCase().includes(searchTerm.toLowerCase()) ||
       enrollment.courseCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
       enrollment.courseName.toLowerCase().includes(searchTerm.toLowerCase());
+
     const matchesStatus =
       filterStatus === "all" || enrollment.status === filterStatus;
+
     const matchesSemester =
       filterSemester === "all" || enrollment.semester === filterSemester;
+
     return matchesSearch && matchesStatus && matchesSemester;
   });
 
   const handleEnrollmentType = (id: string, type: string) => {
-    setEnrollments(enrollments.map(e => 
-      e.id === id ? { ...e, status: type === 'Drop' ? 'Dropped' : 'Withdrawn' } : e
-    ));
+    setEnrollments(
+      enrollments.map((e) =>
+        e.id === id
+          ? { ...e, status: type === "Drop" ? "Dropped" : "Withdrawn" }
+          : e
+      )
+    );
   };
 
   useEffect(() => {
@@ -183,41 +191,23 @@ export default function Enrollments() {
       try {
         setLoading(true);
         const res = await fetch(`/api/enrollments?studentId=${studentId}`);
-        
+
         if (!res.ok) {
           throw new Error(`Failed to fetch enrollments: ${res.statusText}`);
         }
-        
+
         const data = await res.json();
-        
-        // DEBUG: Check what API returns
-        console.log('API Response:', data);
-        console.log('First enrollment LTP:', data[0]?.ltp);
-        
+
         if (data.error) {
           throw new Error(data.error);
         }
 
-        // Transform API data to match our Enrollment interface
+        // ✅ Transform API data (NO static grades anymore)
         const transformedData: Enrollment[] = data.map((item: any) => {
           const { year, semester } = parseSemester(item.semester);
-          const ltp = item.ltp || '0-0-0-1-0'; // Default LTP with 1 credit
+          const ltp = item.ltp || "0-0-0-1-0";
           const credits = extractCredits(ltp);
-          
-          // TEMPORARY: Assign random grades for testing
-          const possibleGrades = ['A', 'A-', 'B', 'B-', 'C', 'C-', 'D'];
-          const randomGrade = possibleGrades[Math.floor(Math.random() * possibleGrades.length)];
-          const grade = item.grade || randomGrade;
-          
-          console.log('Transforming enrollment:', {
-            course: item.courseCode,
-            ltp: ltp,
-            extractedCredits: credits,
-            grade: grade,
-            status: item.status,
-            semester: `${year}-${semester}`
-          });
-          
+
           return {
             id: item.id.toString(),
             studentId: item.studentId,
@@ -228,10 +218,10 @@ export default function Enrollments() {
             year,
             enrollmentDate: item.enrollmentDate,
             status: item.status,
-            grade: grade,
-            courseType: 'Credit',
-            ltp: ltp,
-            credits: credits
+            grade: item.grade || undefined, // ✅ real grade only
+            courseType: "Credit",
+            ltp,
+            credits,
           };
         });
 
@@ -250,13 +240,13 @@ export default function Enrollments() {
     // Listen for enrollment events from Courses component
     const handleEnrollmentAdded = (event: Event) => {
       const customEvent = event as CustomEvent;
-      setEnrollments(prev => [...prev, customEvent.detail]);
+      setEnrollments((prev) => [...prev, customEvent.detail]);
     };
 
-    window.addEventListener('enrollmentAdded', handleEnrollmentAdded);
+    window.addEventListener("enrollmentAdded", handleEnrollmentAdded);
 
     return () => {
-      window.removeEventListener('enrollmentAdded', handleEnrollmentAdded);
+      window.removeEventListener("enrollmentAdded", handleEnrollmentAdded);
     };
   }, []);
 
@@ -269,14 +259,14 @@ export default function Enrollments() {
       courseName: formData.courseName || "",
       semester: formData.semester || "",
       year: formData.year || new Date().getFullYear(),
-      enrollmentDate:
-        formData.enrollmentDate || new Date().toISOString().split("T")[0],
+      enrollmentDate: formData.enrollmentDate || new Date().toISOString().split("T")[0],
       status: formData.status || "Active",
-      grade: formData.grade,
+      grade: formData.grade || undefined, // ✅ only user-provided grade
       courseType: formData.courseType || "Credit",
-      ltp: formData.ltp || '0-0-0-1-0',
+      ltp: formData.ltp || "0-0-0-1-0",
       credits: formData.credits || 1,
     };
+
     setEnrollments([...enrollments, newEnrollment]);
     setDialogOpen(false);
   };
@@ -288,7 +278,9 @@ export default function Enrollments() {
       <div className="flex items-center justify-center min-h-screen bg-slate-50">
         <div className="text-center">
           <Loader2 className="size-12 animate-spin text-indigo-600 mx-auto mb-4" />
-          <p className="text-slate-600 text-lg">Loading your academic records...</p>
+          <p className="text-slate-600 text-lg">
+            Loading your academic records...
+          </p>
         </div>
       </div>
     );
@@ -302,10 +294,12 @@ export default function Enrollments() {
             <div className="bg-red-100 p-3 rounded-full w-16 h-16 mx-auto mb-4 flex items-center justify-center">
               <span className="text-red-600 text-2xl">⚠️</span>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Error Loading Data</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">
+              Error Loading Data
+            </h2>
             <p className="text-slate-600 mb-4">{error}</p>
-            <Button 
-              onClick={() => window.location.reload()} 
+            <Button
+              onClick={() => window.location.reload()}
               className="bg-indigo-600 hover:bg-indigo-700"
             >
               Retry
@@ -326,7 +320,9 @@ export default function Enrollments() {
           </div>
           <div>
             <h1 className="text-3xl font-bold text-slate-900">Academics</h1>
-            <p className="text-slate-600 mt-1">Academic Transcript - All Course Types</p>
+            <p className="text-slate-600 mt-1">
+              Academic Transcript - All Course Types
+            </p>
           </div>
         </div>
 
@@ -340,15 +336,23 @@ export default function Enrollments() {
               className="pl-10 border-black text-black placeholder:text-black focus-visible:ring-0 focus-visible:ring-offset-0"
             />
           </div>
+
           <Select value={filterStatus} onValueChange={setFilterStatus}>
             <SelectTrigger className="border-black text-black data-[placeholder]:text-black">
               <SelectValue placeholder="All Status" />
             </SelectTrigger>
             <SelectContent className="bg-black text-white">
               <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="Active">Active</SelectItem>
-              <SelectItem value="Completed">Completed</SelectItem>
-              <SelectItem value="Dropped">Dropped</SelectItem>
+              <SelectItem value="REGULAR">Enrolled</SelectItem>
+              <SelectItem value="COMPLETED">Completed</SelectItem>
+              <SelectItem value="DROPPED">Dropped</SelectItem>
+              <SelectItem value="REJECTED">Rejected</SelectItem>
+              <SelectItem value="INSAPPROVAL">
+                Pending Instructor Approval
+              </SelectItem>
+              <SelectItem value="FADVAPPROVAL">
+                Pending Advisor Approval
+              </SelectItem>
             </SelectContent>
           </Select>
 
@@ -369,8 +373,12 @@ export default function Enrollments() {
       {enrollments.length === 0 && (
         <Card className="p-12 text-center">
           <GraduationCap className="size-16 text-slate-300 mx-auto mb-4" />
-          <h3 className="text-xl font-semibold text-slate-900 mb-2">No Enrollments Found</h3>
-          <p className="text-slate-600">You don't have any course enrollments yet.</p>
+          <h3 className="text-xl font-semibold text-slate-900 mb-2">
+            No Enrollments Found
+          </h3>
+          <p className="text-slate-600">
+            You don't have any course enrollments yet.
+          </p>
         </Card>
       )}
 
@@ -380,126 +388,169 @@ export default function Enrollments() {
         let cumulativePoints = 0;
 
         const sortedSemesters = Object.entries(semesterData).sort((a, b) => {
-          const [yearA, semA] = a[0].split('-');
-          const [yearB, semB] = b[0].split('-');
+          const [yearA, semA] = a[0].split("-");
+          const [yearB, semB] = b[0].split("-");
           if (yearA !== yearB) return parseInt(yearA) - parseInt(yearB);
-          const semOrder: { [key: string]: number } = { 'Spring': 1, 'Summer': 2, 'Fall': 3 };
+          const semOrder: { [key: string]: number } = {
+            Spring: 1,
+            Summer: 2,
+            Fall: 3,
+          };
           return (semOrder[semA] || 0) - (semOrder[semB] || 0);
         });
 
         return (
           <div key={courseType} className="space-y-6">
-            {/* Course Type Header */}
             <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg p-4 shadow-lg">
               <h2 className="text-2xl font-bold">{courseType}</h2>
             </div>
 
-            {/* Semester Tables for this Course Type */}
             {sortedSemesters.map(([semesterKey, semesterEnrollments]) => {
-              const [year, semester] = semesterKey.split('-');
-              const semesterNum = semester === 'Spring' ? 'I' : semester === 'Summer' ? 'II' : 'III';
-              
-              console.log(`\n=== Calculating SGPA/CGPA for ${year}-${semester} ===`);
-              console.log('All enrollments:', semesterEnrollments.map(e => ({
-                course: e.courseCode,
-                grade: e.grade,
-                credits: e.credits,
-                status: e.status
-              })));
-              
-              // Credits registered = all courses (even without grades)
-              const totalRegisteredCredits = semesterEnrollments.reduce((sum, e) => sum + (e.credits || 1), 0);
-              
-              // Only include courses with valid grades for GPA calculation
-              const gradedEnrollments = semesterEnrollments.filter(e => 
-                e.grade && e.grade !== '' && e.grade !== 'F' && e.grade !== 'E'
+              const [year, semester] = semesterKey.split("-");
+              const semesterNum =
+                semester === "Spring"
+                  ? "I"
+                  : semester === "Summer"
+                  ? "II"
+                  : "III";
+
+              // ✅ Only ENROLLED courses count for all calculations
+              const enrolledOnly = semesterEnrollments.filter(
+                (e) => e.status === "REGULAR"
               );
-              
-              console.log('Graded enrollments:', gradedEnrollments.map(e => ({
-                course: e.courseCode,
-                grade: e.grade,
-                credits: e.credits
-              })));
-              
-              // Earned credits = only graded courses
-              const earnedCredits = gradedEnrollments.reduce((sum, e) => sum + (e.credits || 1), 0);
-              console.log('Registered credits:', totalRegisteredCredits, 'Earned credits:', earnedCredits);
-              
+
+              const totalRegisteredCredits = enrolledOnly.reduce(
+                (sum, e) => sum + (e.credits || 1),
+                0
+              );
+
+              const gradedEnrollments = enrolledOnly.filter(
+                (e) => e.grade && e.grade.trim() !== ""
+              );
+
+              const earnedCredits = gradedEnrollments.reduce(
+                (sum, e) => sum + (e.credits || 1),
+                0
+              );
+
               let semesterPoints = 0;
-              gradedEnrollments.forEach(e => {
-                const credits = e.credits || 1; 
-                const gradePoint = gradeToPoints[e.grade || ''] || 0;
-                console.log(`  ${e.courseCode}: grade=${e.grade}, gradePoint=${gradePoint}, credits=${credits}, points=${gradePoint * credits}`);
+              gradedEnrollments.forEach((e) => {
+                const credits = e.credits || 1;
+                const gradePoint = gradeToPoints[e.grade || ""] || 0;
                 semesterPoints += gradePoint * credits;
               });
-              
-              console.log('Total semester points:', semesterPoints);
-              
-              const sgpa = earnedCredits > 0 ? (semesterPoints / earnedCredits).toFixed(2) : '0.00';
-              
+
+              const sgpa =
+                earnedCredits > 0
+                  ? (semesterPoints / earnedCredits).toFixed(2)
+                  : "0.00";
+
               cumulativeCredits += earnedCredits;
               cumulativePoints += semesterPoints;
-              const cgpa = cumulativeCredits > 0 ? (cumulativePoints / cumulativeCredits).toFixed(2) : '0.00';
-              
-              console.log(`SGPA: ${sgpa}, CGPA: ${cgpa}`);
+
+              const cgpa =
+                cumulativeCredits > 0
+                  ? (cumulativePoints / cumulativeCredits).toFixed(2)
+                  : "0.00";
 
               return (
-                <Card key={semesterKey} className="border border-slate-300 shadow-sm overflow-hidden">
-                  {/* Semester Header */}
+                <Card
+                  key={semesterKey}
+                  className="border border-slate-300 shadow-sm overflow-hidden"
+                >
                   <div className="bg-slate-900 text-white px-6 py-3 text-sm font-medium">
-                    Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits registered: {totalRegisteredCredits} | Earned Credits: {earnedCredits} | Cumul. Earned Credits: {cumulativeCredits} | CGPA: {cgpa}
+                    Academic session: {year}-{semesterNum} | SGPA: {sgpa} | Credits
+                    registered: {totalRegisteredCredits} | Earned Credits:{" "}
+                    {earnedCredits} | Cumul. Earned Credits: {cumulativeCredits}{" "}
+                    | CGPA: {cgpa}
                   </div>
 
-                  {/* Table */}
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow className="bg-slate-100 hover:bg-slate-100">
-                          <TableHead className="text-slate-900 font-semibold text-center w-12">#</TableHead>
-                          <TableHead className="text-slate-900 font-semibold">Course</TableHead>
-                          <TableHead className="text-slate-900 font-semibold text-center">Type</TableHead>
-                          <TableHead className="text-slate-900 font-semibold text-center">Status</TableHead>
-                          <TableHead className="text-slate-900 font-semibold text-center">Category</TableHead>
-                          <TableHead className="text-slate-900 font-semibold text-center">Grade</TableHead>
-                          <TableHead className="text-slate-900 font-semibold text-center">Actions</TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center w-12">
+                            #
+                          </TableHead>
+                          <TableHead className="text-slate-900 font-semibold">
+                            Course
+                          </TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">
+                            Type
+                          </TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">
+                            Status
+                          </TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">
+                            Category
+                          </TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">
+                            Grade
+                          </TableHead>
+                          <TableHead className="text-slate-900 font-semibold text-center">
+                            Actions
+                          </TableHead>
                         </TableRow>
                       </TableHeader>
+
                       <TableBody>
                         {semesterEnrollments.map((enrollment, idx) => (
-                          <TableRow 
-                            key={enrollment.id} 
-                            className={idx % 2 === 0 ? 'bg-white hover:bg-slate-50' : 'bg-slate-50 hover:bg-slate-100'}
+                          <TableRow
+                            key={enrollment.id}
+                            className={
+                              idx % 2 === 0
+                                ? "bg-white hover:bg-slate-50"
+                                : "bg-slate-50 hover:bg-slate-100"
+                            }
                           >
                             <TableCell className="text-center font-medium text-slate-900">
                               {idx + 1}
                             </TableCell>
-                            <TableCell className="text-slate-900">
-                              <div className="font-medium">{enrollment.courseCode} - {enrollment.courseName}</div>
-                              <div className="text-xs text-slate-500">({enrollment.status})</div>
-                            </TableCell>
-                            <TableCell className="text-center text-slate-900">
-                              {enrollment.courseType || 'Credit'}
-                            </TableCell>
-                            <TableCell className="text-center text-slate-900 font-semibold">
-  {enrollmentStatusLabel[enrollment.status] || enrollment.status}
-</TableCell>
 
+                            <TableCell className="text-slate-900">
+                              <div className="font-medium">
+                                {enrollment.courseCode} - {enrollment.courseName}
+                              </div>
+                              <div className="text-xs text-slate-500">
+                                ({enrollment.status})
+                              </div>
+                            </TableCell>
+
+                            <TableCell className="text-center text-slate-900">
+                              {enrollment.courseType || "Credit"}
+                            </TableCell>
+
+                            <TableCell className="text-center text-slate-900 font-semibold">
+                              {enrollmentStatusLabel[enrollment.status] ||
+                                enrollment.status}
+                            </TableCell>
 
                             <TableCell className="text-center text-slate-900 font-medium">
-                              {enrollment.courseCode?.substring(0, 2) || 'GR'}
+                              {enrollment.courseCode?.substring(0, 2) || "GR"}
                             </TableCell>
+
                             <TableCell className="text-center font-semibold text-slate-900">
-                              {enrollment.grade || '-'}
+                              {enrollment.grade || "-"}
                             </TableCell>
+
                             <TableCell className="text-center">
                               {enrollment.status && (
-                                <Select onValueChange={(value) => handleEnrollmentType(enrollment.id, value)}>
+                                <Select
+                                  onValueChange={(value) =>
+                                    handleEnrollmentType(enrollment.id, value)
+                                  }
+                                >
                                   <SelectTrigger className="w-28 h-8 text-xs border-slate-300 bg-black">
                                     <SelectValue placeholder="Action" />
                                   </SelectTrigger>
-                                  <SelectContent position="popper" className="z-50 bg-black">
+                                  <SelectContent
+                                    position="popper"
+                                    className="z-50 bg-black"
+                                  >
                                     <SelectItem value="Drop">Drop</SelectItem>
-                                    <SelectItem value="Withdraw">Withdraw</SelectItem>
+                                    <SelectItem value="Withdraw">
+                                      Withdraw
+                                    </SelectItem>
                                   </SelectContent>
                                 </Select>
                               )}
@@ -522,6 +573,7 @@ export default function Enrollments() {
           <DialogHeader>
             <DialogTitle>Add New Enrollment</DialogTitle>
           </DialogHeader>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 py-4">
             <div className="space-y-2">
               <Label htmlFor="studentId">Student ID</Label>
@@ -534,6 +586,7 @@ export default function Enrollments() {
                 placeholder="e.g., 2024-CS-001"
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="studentName">Student Name</Label>
               <Input
@@ -545,6 +598,7 @@ export default function Enrollments() {
                 placeholder="e.g., John Doe"
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="courseCode">Course Code</Label>
               <Input
@@ -556,6 +610,7 @@ export default function Enrollments() {
                 placeholder="e.g., CS101"
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="courseName">Course Name</Label>
               <Input
@@ -567,6 +622,7 @@ export default function Enrollments() {
                 placeholder="e.g., Introduction to Programming"
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="semester">Semester</Label>
               <Select
@@ -585,6 +641,7 @@ export default function Enrollments() {
                 </SelectContent>
               </Select>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="year">Year</Label>
               <Input
@@ -600,6 +657,7 @@ export default function Enrollments() {
                 placeholder="2026"
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="courseType">Course Type</Label>
               <Select
@@ -613,12 +671,17 @@ export default function Enrollments() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Credit">Credit</SelectItem>
-                  <SelectItem value="Credit for Minor">Credit for Minor</SelectItem>
-                  <SelectItem value="Credit for Concentration">Credit for Concentration</SelectItem>
+                  <SelectItem value="Credit for Minor">
+                    Credit for Minor
+                  </SelectItem>
+                  <SelectItem value="Credit for Concentration">
+                    Credit for Concentration
+                  </SelectItem>
                   <SelectItem value="Audit">Audit</SelectItem>
                 </SelectContent>
               </Select>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="grade">Grade</Label>
               <Select
@@ -643,6 +706,7 @@ export default function Enrollments() {
                 </SelectContent>
               </Select>
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="status">Status</Label>
               <Select
@@ -655,13 +719,21 @@ export default function Enrollments() {
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="Active">Active</SelectItem>
-                  <SelectItem value="Completed">Completed</SelectItem>
-                  <SelectItem value="Dropped">Dropped</SelectItem>
+                  <SelectItem value="REGULAR">Enrolled</SelectItem>
+                  <SelectItem value="COMPLETED">Completed</SelectItem>
+                  <SelectItem value="DROPPED">Dropped</SelectItem>
+                  <SelectItem value="REJECTED">Rejected</SelectItem>
+                  <SelectItem value="INSAPPROVAL">
+                    Pending Instructor Approval
+                  </SelectItem>
+                  <SelectItem value="FADVAPPROVAL">
+                    Pending Advisor Approval
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
+
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>
               Cancel

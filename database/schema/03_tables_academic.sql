@@ -114,6 +114,7 @@ CREATE TABLE course_offerings (
     CONSTRAINT uq_offering UNIQUE (course_id, acad_session, section, dept_name, is_deleted),
     CONSTRAINT valid_enrollment CHECK (current_enrollment >= 0 AND current_enrollment <= max_enrollment),
     CONSTRAINT valid_max_enrollment CHECK (max_enrollment > 0 AND max_enrollment <= 500)
+    
 );
 
 -- Course categories (for curriculum requirements)
