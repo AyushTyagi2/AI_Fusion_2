@@ -16,10 +16,10 @@ export async function GET(req: Request) {
     const students = await db.query(
       `
       SELECT
-        u.id                  AS student_id,
-        u.name                AS name,
-        u.entry_number        AS entry_number,
-        ce.enrollment_status  AS status
+        u.id AS student_id,
+        CONCAT_WS(' ', u.first_name, u.last_name) AS name,
+        u.login_id AS entry_number,
+        ce.enrollment_status AS status
       FROM course_enrollments ce
       JOIN course_offerings co
         ON co.id = ce.course_offering_id
@@ -34,7 +34,7 @@ export async function GET(req: Request) {
         AND ce.is_deleted = FALSE
         AND co.is_deleted = FALSE
         AND c.is_deleted = FALSE
-      ORDER BY u.entry_number
+      ORDER BY u.login_id
       `,
       [courseCode]
     );
@@ -42,10 +42,12 @@ export async function GET(req: Request) {
     return NextResponse.json({
       students: students.rows,
     });
-  } catch (err) {
-    console.error("Failed to fetch enrollments", err);
+  } catch (err: any) {
+    console.error("Failed to fetch enrollments");
+    console.error(err.message);
+
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: err.message },
       { status: 500 }
     );
   }
