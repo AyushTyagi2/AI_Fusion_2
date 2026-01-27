@@ -1,6 +1,20 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../components/ui/tabs";
@@ -22,8 +36,18 @@ import {
   Save,
   Plus,
   X,
+  ArrowLeft,
 } from "lucide-react";
 import { toast } from "sonner";
+
+const CHART_COLORS = [
+  "#5D9E9C",
+  "#0f766e",
+  "#14b8a6",
+  "#99f6e4",
+  "#64748b",
+  "#94a3b8",
+];
 
 // --- Types ---
 interface Course {
@@ -63,6 +87,7 @@ interface EnrolledStudent {
 
 export default function CourseOfferingDetailsPage() {
   const primary = "#5D9E9C";
+  const router = useRouter();
 
   // ✅ Course Meta State
   const [code, setCode] = useState("");
@@ -85,6 +110,8 @@ export default function CourseOfferingDetailsPage() {
 
   const [enrolledStudents, setEnrolledStudents] = useState<EnrolledStudent[]>([]);
   const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
+
+  
 
   // ---------------------------
   // 1) Read stored course code
@@ -250,24 +277,51 @@ export default function CourseOfferingDetailsPage() {
     }
   };
 
+
+
+  /* ================= STATS ================= */
+
+  const statsData = useMemo(() => {
+    const yearCount: Record<string, number> = {};
+    const deptYear: Record<string, Record<string, number>> = {};
+    const deptTotal: Record<string, number> = {};
+
+    enrolledStudents.forEach((s) => {
+      const year = s.entry_number.slice(0, 4);
+      const dept = s.entry_number.slice(4, 7);
+
+      yearCount[year] = (yearCount[year] || 0) + 1;
+      deptTotal[dept] = (deptTotal[dept] || 0) + 1;
+
+      deptYear[dept] = deptYear[dept] || {};
+      deptYear[dept][year] = (deptYear[dept][year] || 0) + 1;
+    });
+
+    return {
+      yearWise: Object.entries(yearCount).map(([year, count]) => ({ year, count })),
+      deptYearWise: Object.entries(deptYear).map(([dept, data]) => ({
+        dept,
+        ...data,
+      })),
+      deptTotal: Object.entries(deptTotal).map(([dept, count]) => ({ dept, count })),
+    };
+  }, [enrolledStudents]);
   // ---------------------------
   // 7) Search filter for grading
   // ---------------------------
-const filteredStudents = useMemo(() => {
-  const seen = new Set<string>();
-
-  return gradingStudents.filter((s) => {
-    const key = `${s.student_id}-${s.entry_number}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return (
-      !searchQuery ||
-      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.entry_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (s.grade || "").toLowerCase().includes(searchQuery.toLowerCase())
-    );
-  });
-}, [gradingStudents, searchQuery]);
+   const filteredStudents = useMemo(() => {
+    const seen = new Set();
+    return gradingStudents.filter((s) => {
+      const key = `${s.student_id}-${s.entry_number}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return (
+        !searchQuery ||
+        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        s.entry_number.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    });
+  }, [gradingStudents, searchQuery]);
 
 
   // ---------------------------
@@ -371,23 +425,17 @@ const filteredStudents = useMemo(() => {
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              className="gap-2 bg-white/70 border-slate-200 hover:bg-white rounded-xl text-black"
-            >
-              <X className="h-4 w-4" />
-              Cancel
-            </Button>
-
-            <Button
-              className="gap-2 rounded-xl shadow-[0_14px_35px_-18px_rgba(93,158,156,0.9)] hover:opacity-95 text-white"
-              style={{ backgroundColor: primary }}
-            >
-              <Save className="h-4 w-4" />
-              Save Changes
-            </Button>
-          </div>
+            <div className="flex justify-between items-center">
+    
+          <Button
+            variant="outline"
+            onClick={() => router.push("/instructor/Instructor_courses")}
+            className="gap-2"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Exit
+          </Button>
+        </div>
         </div>
 
         {/* Tabs */}
@@ -890,8 +938,110 @@ const filteredStudents = useMemo(() => {
 </TabsContent>
 
 
-          <TabsContent value="stats">
-            <div className="p-4 bg-white/50 rounded-xl mt-6">Stats Tab Placeholder</div>
+          <TabsContent value="stats" className="space-y-6">
+            <Card className="bg-white/80 backdrop-blur-xl border border-slate-200/70 rounded-2xl">
+  <CardHeader>
+    <CardTitle className="text-base text-black">
+      Year-wise Enrollment Trend
+    </CardTitle>
+  </CardHeader>
+
+  <CardContent className="h-[320px]">
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={statsData.yearWise}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+        <XAxis dataKey="year" />
+        <YAxis allowDecimals={false} />
+        <Tooltip />
+        <Line
+          type="monotone"
+          dataKey="count"
+          stroke={primary}
+          strokeWidth={3}
+          dot={{ r: 5 }}
+          activeDot={{ r: 7 }}
+        />
+      </LineChart>
+    </ResponsiveContainer>
+  </CardContent>
+</Card>
+
+
+           <Card className="bg-white/80 backdrop-blur-xl border border-slate-200/70 rounded-2xl">
+  <CardHeader>
+    <CardTitle className="text-base text-black">
+      Enrollment Distribution by Department
+    </CardTitle>
+  </CardHeader>
+
+  <CardContent className="h-[320px]">
+    <ResponsiveContainer width="100%" height="100%">
+      <PieChart>
+        <Tooltip />
+        <Legend verticalAlign="middle" align="right" />
+        <Pie
+          data={statsData.deptTotal}
+          dataKey="count"
+          nameKey="dept"
+          cx="40%"
+          cy="50%"
+          outerRadius={110}
+          innerRadius={60}
+          paddingAngle={4}
+        >
+          {statsData.deptTotal.map((_, idx) => (
+            <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+          ))}
+        </Pie>
+      </PieChart>
+    </ResponsiveContainer>
+  </CardContent>
+</Card>
+
+<Card className="bg-white/80 backdrop-blur-xl border border-slate-200/70 rounded-2xl">
+  <CardHeader>
+    <CardTitle className="text-base text-black">
+      Year-wise Distribution (Across Departments)
+    </CardTitle>
+  </CardHeader>
+
+  <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    {statsData.yearWise.map((y, idx) => {
+      const pieData = statsData.deptYearWise.map((d) => ({
+        dept: d.dept,
+        count: d[y.year] || 0,
+      }));
+
+      return (
+        <div key={y.year} className="h-[260px]">
+          <p className="text-sm font-semibold text-black mb-2 text-center">
+            Entry Year {y.year}
+          </p>
+
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Tooltip />
+              <Pie
+                data={pieData}
+                dataKey="count"
+                nameKey="dept"
+                outerRadius={90}
+              >
+                {pieData.map((_, i) => (
+                  <Cell
+                    key={i}
+                    fill={CHART_COLORS[i % CHART_COLORS.length]}
+                  />
+                ))}
+              </Pie>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      );
+    })}
+  </CardContent>
+</Card>
+
           </TabsContent>
         </Tabs>
       </div>
