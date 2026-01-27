@@ -39,7 +39,6 @@ interface Course {
   semester: string | null;
   department: string | null;
   description: string | null;
-  eligible:boolean;
 }
 
 function getStudentId() {
@@ -155,8 +154,7 @@ export default function Courses() {
   };
 const loadCourses = async () => {
   try {
-    const studentId = getStudentId();
-    const res = await fetch(`/api/courses?studentId=${studentId}`, { cache: "no-store" });
+    const res = await fetch("/api/courses", { cache: "no-store" });
     const data = await res.json();
     setCourses(Array.isArray(data) ? data : []);
   } catch (err) {
@@ -254,13 +252,10 @@ useEffect(() => {
         {/* Courses Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
           {filteredCourses.map((course) => (
-            <Card
-  key={course.id}
-  className={`group transition-all duration-300 border-0 shadow-lg bg-white overflow-hidden
-    ${course.eligible ? "hover:shadow-2xl hover:-translate-y-1" : "opacity-60"}
-  `}
->
-
+            <Card 
+              key={course.id} 
+              className="group hover:shadow-2xl transition-all duration-300 border-0 shadow-lg bg-white overflow-hidden hover:-translate-y-1"
+            >
               <div className="p-6 space-y-4">
                 {/* Header */}
                 <div className="flex items-start justify-between">
@@ -317,24 +312,17 @@ useEffect(() => {
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 pt-4 border-t border-slate-100">
-                  {course.eligible ? (
-  <Select onValueChange={(value) => handleEnrollmentType(course, value)}>
-    <SelectTrigger className="flex-1 h-10 bg-black border-slate-200 hover:border-green-500 transition-colors">
-      <SelectValue placeholder="Enroll" />
-    </SelectTrigger>
-    <SelectContent className="bg-black">
-      <SelectItem value="credit">Credit</SelectItem>
-      <SelectItem value="credit-minor">Credit + Minor</SelectItem>
-      <SelectItem value="credit-concentration">Credit + Concentration</SelectItem>
-      <SelectItem value="audit">Audit</SelectItem>
-    </SelectContent>
-  </Select>
-) : (
-  <Badge className="bg-red-100 text-red-700 border-0 px-4 py-2">
-    Not Eligible
-  </Badge>
-)}
-
+                  <Select onValueChange={(value) => handleEnrollmentType(course, value)} >
+                    <SelectTrigger className="flex-1 h-10 bg-black border-slate-200 hover:border-green-500 transition-colors">
+                      <SelectValue placeholder="Enroll" className="bg-black"/>
+                    </SelectTrigger>
+                    <SelectContent className="bg-black">
+                      <SelectItem value="credit">Credit</SelectItem>
+                      <SelectItem value="credit-minor">Credit + Minor</SelectItem>
+                      <SelectItem value="credit-concentration">Credit + Concentration</SelectItem>
+                      <SelectItem value="audit">Audit</SelectItem>
+                    </SelectContent>
+                  </Select>
                   
                   
                 </div>
