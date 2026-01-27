@@ -54,6 +54,13 @@ interface StudentGrade {
   grade: string | null;
 }
 
+interface EnrolledStudent {
+  student_id: number | string;
+  name: string;
+  entry_number: string;
+  status: string;
+}
+
 export default function CourseOfferingDetailsPage() {
   const primary = "#5D9E9C";
 
@@ -75,6 +82,9 @@ export default function CourseOfferingDetailsPage() {
   // ✅ Batch Publish State
   const [unsavedChanges, setUnsavedChanges] = useState<{ [studentId: string]: string }>({});
   const [isPublishing, setIsPublishing] = useState(false);
+
+  const [enrolledStudents, setEnrolledStudents] = useState<EnrolledStudent[]>([]);
+  const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
 
   // ---------------------------
   // 1) Read stored course code
@@ -136,6 +146,25 @@ export default function CourseOfferingDetailsPage() {
     fetchGrades();
   }, [code]);
 
+   const fetchEnrollments = async () => {
+    if (!code) return;
+
+    setEnrollmentsLoading(true);
+    try {
+      console.log("Fetching enrollments for course code:", code);
+      const res = await fetch(
+        `/api/ins_enroll?course_code=${encodeURIComponent(code)}`
+      );
+      console.log("Enrollments response:", res);
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      setEnrolledStudents(data.students || []);
+    } catch {
+      toast.error("Failed to fetch enrollments");
+    } finally {
+      setEnrollmentsLoading(false);
+    }
+  };
   // ---------------------------
   // 4) Crediting selection logic
   // ---------------------------
@@ -224,17 +253,22 @@ export default function CourseOfferingDetailsPage() {
   // ---------------------------
   // 7) Search filter for grading
   // ---------------------------
-  const filteredStudents = useMemo(() => {
-    if (!searchQuery) return gradingStudents;
-    const lowerQuery = searchQuery.toLowerCase();
+const filteredStudents = useMemo(() => {
+  const seen = new Set<string>();
 
-    return gradingStudents.filter(
-      (s) =>
-        s.name.toLowerCase().includes(lowerQuery) ||
-        s.entry_number.toLowerCase().includes(lowerQuery) ||
-        (s.grade || "").toLowerCase().includes(lowerQuery)
+  return gradingStudents.filter((s) => {
+    const key = `${s.student_id}-${s.entry_number}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return (
+      !searchQuery ||
+      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.entry_number.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      (s.grade || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
-  }, [gradingStudents, searchQuery]);
+  });
+}, [gradingStudents, searchQuery]);
+
 
   // ---------------------------
   // Loading / Not Found
@@ -357,7 +391,8 @@ export default function CourseOfferingDetailsPage() {
         </div>
 
         {/* Tabs */}
-        <Tabs defaultValue="main" className="w-full">
+        <Tabs defaultValue="main" className="w-full"
+        onValueChange={(v) => v === "enrollments" && fetchEnrollments()}>
           <TabsList className="w-full sm:w-fit bg-white/70 backdrop-blur-xl border border-slate-200/70 shadow-sm rounded-2xl p-1">
             <TabsTrigger value="main" className="rounded-xl text-black">
               Main
@@ -744,7 +779,7 @@ export default function CourseOfferingDetailsPage() {
                       {filteredStudents.length > 0 ? (
                         filteredStudents.map((student) => (
                           <div
-                            key={student.student_id}
+                            key={`${student.student_id}-${student.entry_number}`}
                             className={`grid grid-cols-1 md:grid-cols-12 gap-3 items-center rounded-2xl border bg-white/60 p-3 transition-all duration-300 ${
                               unsavedChanges[student.student_id]
                                 ? "border-amber-300/50 bg-amber-50/30 shadow-sm"
@@ -795,9 +830,65 @@ export default function CourseOfferingDetailsPage() {
           </TabsContent>
 
           {/* Placeholders */}
-          <TabsContent value="enrollments">
-            <div className="p-4 bg-white/50 rounded-xl mt-6">Enrollments Tab Placeholder</div>
-          </TabsContent>
+          <TabsContent value="enrollments" className="mt-6">
+  <Card className="bg-white/80 backdrop-blur-xl border border-slate-200/70 rounded-2xl">
+    <CardHeader>
+      <CardTitle className="text-base text-black">
+        Enrolled Students
+      </CardTitle>
+    </CardHeader>
+
+    <CardContent>
+      {enrollmentsLoading ? (
+        <div className="py-10 flex justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-teal-600" />
+        </div>
+      ) : enrolledStudents.length > 0 ? (
+        <div className="space-y-3">
+          {/* Header */}
+          <div className="hidden md:grid grid-cols-12 gap-3 px-3 py-2 text-xs font-semibold text-black/70">
+            <div className="col-span-5">Student Name</div>
+            <div className="col-span-4">Entry Number</div>
+            <div className="col-span-3">Status</div>
+          </div>
+
+          <Separator />
+
+          {/* Rows */}
+          {enrolledStudents.map((s) => (
+            <div
+              key={`${s.student_id}-${s.entry_number}`}
+              className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center rounded-2xl border bg-white/60 p-3"
+            >
+              <div className="md:col-span-5 font-medium text-black">
+                {s.name}
+              </div>
+              <div className="md:col-span-4 font-mono text-black/80">
+                {s.entry_number}
+              </div>
+              <div className="md:col-span-3">
+                <Badge
+                  className={
+                    s.status === "ENROLLED"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-slate-50 text-slate-700 border border-slate-200"
+                  }
+                >
+                  {s.status}
+                </Badge>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="py-10 text-center text-sm text-black/60">
+          No students enrolled in this course.
+        </div>
+      )}
+    </CardContent>
+  </Card>
+</TabsContent>
+
 
           <TabsContent value="stats">
             <div className="p-4 bg-white/50 rounded-xl mt-6">Stats Tab Placeholder</div>
