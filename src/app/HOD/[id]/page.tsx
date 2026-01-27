@@ -12,7 +12,6 @@ import HODPendingCourses from "../../components/hod/course_approval";
 type Page =
   | "overview"
   | "courses"
-  | "instructors"
   |"pending"
   | "enrollments"
   | "attendance"
@@ -67,8 +66,6 @@ export default function App() {
         return <CoursePage courseData={selectedCourse} />;
       case "courses":
         return <Courses />;
-      case "instructors":
-        return <Instructors />;
         case "pending":
           return <HODPendingCourses/>
       case "enrollments":

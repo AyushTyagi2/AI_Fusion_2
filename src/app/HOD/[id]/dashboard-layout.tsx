@@ -30,7 +30,6 @@ interface DashboardLayoutProps {
 const baseNavItems = [
   { id: "overview", label: "Overview", icon: Home },
   { id: "courses", label: "Courses", icon: BookOpen },
-  { id: "instructors", label: "Instructors", icon: UserCircle },
   { id: "pending", label: "pending", icon: UserCircle },
   { id: "enrollments", label: "Enrollments", icon: ClipboardList },
   { id: "attendance", label: "Attendance", icon: CheckSquare },
